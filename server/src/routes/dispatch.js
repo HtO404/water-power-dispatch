@@ -1,0 +1,173 @@
+/**
+ * ============================================================================
+ * 文件：server/src/routes/dispatch.js
+ * 作用：计算类接口——径流预测、优化调度、方案恢复、求解日志。
+ *
+ * 这个文件本身不含算法，只负责：
+ *   1. 从请求里取参数、从库里取基础数据
+ *   2. 调用 services/ 里的算法函数
+ *   3. 把结果写库，再返回给前端
+ *
+ * 对应界面：
+ *   /api/forecast/*  → 「径流预报服务」页
+ *   /api/dispatch/*  → 「智能联合调度」页
+ * ============================================================================
+ */
+import { Router } from 'express';
+import { db, curvePoints } from '../db.js';
+import { predictSeries, listModels } from '../services/forecast.js';
+import { optimizeDispatch } from '../services/optimizer.js';
+
+const router = Router();
+
+/* ======================= 径流预报 ======================= */
+
+/** GET /api/forecast/models  四个可选模型（前端下拉框）*/
+router.get('/forecast/models', (req, res) => {
+  res.json({ ok: true, models: listModels() });
+});
+
+/**
+ * GET /api/forecast?stationId=1&model=xgboost_model
+ * 读已存的 31 天预测；这个模型还没算过，就用实测序列现场补算一份，
+ * 保证页面一打开就有东西看。
+ */
+router.get('/forecast', (req, res) => {
+  const stationId = Number(req.query.stationId || 1);
+  const model = String(req.query.model || 'xgboost_model');
+  const rows = db.prepare('SELECT date,actual,predicted,model FROM forecasts WHERE station_id=? AND model=? ORDER BY date DESC LIMIT 31').all(stationId, model).reverse();
+
+  if (!rows.length) {
+    const inflow = db.prepare('SELECT date,inflow FROM inflow_daily WHERE station_id=? ORDER BY date DESC LIMIT 31').all(stationId).reverse();
+    if (!inflow.length) return res.json({ ok: true, series: [] });
+    return res.json({
+      ok: true,
+      series: inflow.map((r) => ({ date: r.date, actual: r.inflow, predicted: null })),
+      model,
+      computed: false
+    });
+  }
+  res.json({
+    ok: true,
+    model,
+    series: rows.map((r) => ({ date: r.date, actual: r.actual, predicted: r.predicted })),
+    metrics: rows.length ? null : undefined,
+    computed: true
+  });
+});
+
+/**
+ * POST /api/forecast/run  跑一次预测
+ * 请求：{ stationId, model, horizon, actual?, dates? }
+ * 不传 actual 就用库里的径流序列
+ * ��果同时写库（同一模型同一天覆盖更新）
+ */
+router.post('/forecast/run', (req, res) => {
+  const stationId = Number(req.body?.stationId || 1);
+  const model = String(req.body?.model || 'xgboost_model');
+  const horizon = Number(req.body?.horizon || 0);
+  const input = Array.isArray(req.body?.actual) ? req.body.actual.map(Number) : null;
+  const dates = Array.isArray(req.body?.dates) ? req.body.dates : null;
+
+  let actualSeq = input;
+  let dateSeq = dates;
+  if (!actualSeq) {
+    const rows = db.prepare('SELECT date,inflow FROM inflow_daily WHERE station_id=? ORDER BY date DESC LIMIT 31').all(stationId).reverse();
+    if (!rows.length) return res.status(400).json({ ok: false, error: '暂无可用于预测的径流数据，请先上传' });
+    actualSeq = rows.map((r) => r.inflow);
+    dateSeq = rows.map((r) => r.date);
+  }
+
+  const result = predictSeries(actualSeq, model, { horizon, seed: 7 });
+  const series = result.points.map((v, i) => ({ date: dateSeq?.[i] || String(i + 1), actual: actualSeq[i], predicted: v }));
+
+  const now = new Date().toISOString();
+  const insert = db.prepare('INSERT INTO forecasts (station_id,date,actual,predicted,model,created_at) VALUES (?,?,?,?,?,?) ON CONFLICT(station_id,date,model) DO UPDATE SET actual=excluded.actual, predicted=excluded.predicted, created_at=excluded.created_at');
+  for (const s of series) insert.run(stationId, s.date, s.actual, s.predicted, model, now);
+
+  res.json({
+    ok: true,
+    model,
+    modelLabel: result.modelLabel,
+    series,
+    future: result.future,
+    metrics: result.metrics,
+    computed: true
+  });
+});
+
+/* ======================= 智能联合调度 ======================= */
+
+/**
+ * POST /api/dispatch/run  跑一次优化调度
+ * 请求：{ stationId, params: { dailyInflow, startLevel, ecoFlow, particles, iterations } }
+ *
+ * 做完三件事：
+ *   1. 方案存 dispatches（整份 JSON）
+ *   2. 每个日志存 debug_logs（前端日志台读它）
+ *   3. 96 点出力存 outputs_96（历史数据页会看到当天这条）
+ */
+router.post('/dispatch/run', (req, res) => {
+  const stationId = Number(req.body?.stationId || 1);
+  const st = db.prepare('SELECT * FROM stations WHERE id=?').get(stationId);
+  if (!st) return res.status(404).json({ ok: false, error: '电站不存在' });
+
+  // 数据库字段是下划线，算法层习惯下划线，这里直接转一份给算法用
+  const station = {
+    id: st.id,
+    name: st.name,
+    capacity_mw: st.capacity_mw,
+    normal_level: st.normal_level,
+    dead_level: st.dead_level,
+    efficiency: st.efficiency,
+    rated_head: st.rated_head
+  };
+
+  const zv = curvePoints(stationId, 'zv');
+  if (!zv.length) return res.status(400).json({ ok: false, error: '缺少水位-库容曲线，无法进行调度计算' });
+
+  // 没传日均来水就用库里最新一天的入库径流
+  const latest = db.prepare('SELECT inflow FROM inflow_daily WHERE station_id=? ORDER BY date DESC LIMIT 1').get(stationId);
+  const params = Object.assign({ dailyInflow: latest ? latest.inflow : 78 }, req.body?.params || {});
+
+  const result = optimizeDispatch(station, params, zv);
+
+  const now = new Date().toISOString();
+  const info = db.prepare('INSERT INTO dispatches (station_id,created_at,params,result,total_energy,water_balance) VALUES (?,?,?,?,?,?)')
+    .run(stationId, now, JSON.stringify(params), JSON.stringify(result), result.summary.totalEnergy, result.summary.waterBalance);
+  const dispatchId = Number(info.lastInsertRowid);
+
+  const insLog = db.prepare('INSERT INTO debug_logs (dispatch_id,ts,level,message) VALUES (?,?,?,?)');
+  for (const l of result.logs) insLog.run(dispatchId, now, l.level, l.message);
+
+  // 把方案写进当天的 96 点出力（同一天重算会覆盖）
+  const today = new Date();
+  const date = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+  const insOut = db.prepare('INSERT INTO outputs_96 (station_id,date,slot,power_mw) VALUES (?,?,?,?) ON CONFLICT(station_id,date,slot) DO UPDATE SET power_mw=excluded.power_mw');
+  for (let s = 0; s < 96; s++) insOut.run(stationId, date, s, result.plan96[s]);
+
+  res.json({ ok: true, dispatchId, createdAt: now, result });
+});
+
+/** GET /api/dispatch/latest  最近一次方案（刷新页面后恢复现场）*/
+router.get('/dispatch/latest', (req, res) => {
+  const stationId = Number(req.query.stationId || 1);
+  const row = db.prepare('SELECT * FROM dispatches WHERE station_id=? ORDER BY id DESC LIMIT 1').get(stationId);
+  if (!row) return res.json({ ok: true, dispatch: null });
+  res.json({ ok: true, dispatch: { id: row.id, createdAt: row.created_at, result: JSON.parse(row.result) } });
+});
+
+/** GET /api/dispatch/list  最近 20 次方案摘要（可选：做历史方案列表）*/
+router.get('/dispatch/list', (req, res) => {
+  const stationId = Number(req.query.stationId || 1);
+  const rows = db.prepare('SELECT id,created_at,total_energy,water_balance FROM dispatches WHERE station_id=? ORDER BY id DESC LIMIT 20').all(stationId);
+  res.json({ ok: true, list: rows });
+});
+
+/** GET /api/dispatch/:id/logs  某次方案的求解日志 */
+router.get('/dispatch/:id/logs', (req, res) => {
+  const rows = db.prepare('SELECT ts,level,message FROM debug_logs WHERE dispatch_id=? ORDER BY id').all(Number(req.params.id));
+  res.json({ ok: true, logs: rows });
+});
+
+export default router;

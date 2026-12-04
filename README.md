@@ -1,0 +1,140 @@
+# Regional Small Hydropower Generation Forecasting & Optimal Dispatch System v1.0 (Dispatch Side)
+
+**English** | [中文](README.zh-CN.md)
+
+A complete, runnable system built to the development plan in *5.4 Software Development Process / 5.4.2 Overall Software Framework* and 16 reference UI screenshots.
+
+- **Frontend**: React 18 + Vite + ECharts 5 (with echarts-gl for 3D surfaces)
+- **Backend**: Node.js 24 + Express + built-in `node:sqlite` (no native compilation)
+- **Algorithms**: pure JavaScript (multi-model inflow forecasting + particle-swarm multi-objective dispatch)
+
+![Login](docs/01-使用手册/验收截图/01_login.png)
+
+## Features
+
+| Module | Capability |
+| --- | --- |
+| Auth & model management | Register/login, scrypt password hashing, HMAC tokens, per-user model list |
+| Hydrological data | Manual entry and Excel/CSV batch import, duplicate and invalid-value checks, SQLite storage |
+| Inflow forecasting | Four models (XGBoost / LSTM / ARIMA / Holt-Winters), 31-day comparison chart, MAE/RMSE/MAPE |
+| Optimal dispatch | Particle swarm produces a 96-point output plan; maximize energy while balancing water volume, subject to dead level, normal pool level and ecological flow |
+| Visualization | Stage-storage (Z-V), turbine characteristic (N-H-Q 3D surface), tailwater rating (Z-Q) |
+| History | Last 7 days of 96-point output, daily energy and unit energy, daily statistics bar chart |
+| Data upload | File parsing, pre-upload duplicate detection, model file selection |
+
+## Quick start
+
+Double-click **`启动系统.cmd`** in the project root (first run installs dependencies and builds the frontend), or from a terminal:
+
+```bash
+npm install          # first run only
+npm run build        # build the frontend
+npm run start        # serves on http://127.0.0.1:3001
+```
+
+Development mode (hot reload for both sides):
+
+```bash
+npm run dev          # vite on 5173 + api on 3001
+```
+
+Default account: **admin / admin123**. Or click "No account? Register here" on the login page; a new account automatically gets its own model list.
+
+## Packaging as a Windows desktop app
+
+The plan requires installing a single .exe, so the project ships as a standard Windows desktop application.
+
+| Artifact | Location | Notes |
+| --- | --- | --- |
+| Installer | release/交付包-V1.0/…-安装包.exe | NSIS wizard, selectable directory, desktop and start-menu shortcuts |
+| Portable | release/交付包-V1.0/…-绿色版.exe | Double-click to run, no registry writes |
+| Manual | release/交付包-V1.0/安装与使用说明.txt | Version differences, data location, uninstall, FAQ |
+
+Rebuild:
+
+```bash
+npm run build          # build the frontend first
+npm run pack:win       # bundle the backend + produce installer and portable exe
+```
+
+How packaging works:
+
+- Electron 45 shell (bundled Node 24, so `node:sqlite` works and the backend needs no database change)
+- The server is bundled by esbuild into a single `build/server.bundle.cjs`, so no node_modules inside the installer
+- The frontend build in `web/dist` is packed into the asar; the backend is pointed at it via `WPD_WEB_DIST`
+- The database lives in `AppData/Roaming/WPD/data/app.db`, avoiding write-permission issues under Program Files
+
+## Automated tests
+
+Three layers, no external services (Node's built-in `node:test` for the backend, vitest + jsdom for the frontend):
+
+| Layer | Command | Scope |
+| --- | --- | --- |
+| Unit | npm run test:unit | auth hashing/tokens, db curves and dates, four forecasting models, optimizer lookup and dispatch |
+| Integration | npm run test:integration | boots the whole Express app on a random port, exercises all 11 route groups over real HTTP |
+| Frontend | npm run test:web | api wrapper, 4 shared components, 7 pages |
+| Full + report | npm run test:all | unit → integration → frontend → report |
+
+- **168** test cases. Temporary data goes to `tests/tmp/`, cleared before each run and deleted afterwards; only the report stays in the repo.
+- Report: [docs/05-测试报告/测试报告.md](docs/05-测试报告/测试报告.md) (details, coverage, how to rerun).
+
+## Project layout
+
+See the full path map in [docs/项目结构说明.md](docs/项目结构说明.md).
+
+```
+water-power-dispatch/
+├─ server/src/        backend: entry, data layer, auth, routes, algorithms
+├─ web/src/           frontend: seven pages + shared components
+├─ electron/          desktop shell (Electron main process)
+├─ tests/             unit / integration / frontend tests
+├─ scripts/           dev, test-all, mktoken
+├─ config/            packaging and test configuration
+├─ assets/            icon and university emblem
+├─ docs/              manuals, dev docs, student guide, copyright filing, test report
+├─ samples/           sample Excel files
+├─ data/              runtime database (created on first start)
+└─ release/           deliverables (installer, portable exe, source zips)
+```
+
+## Learning the codebase
+
+| Document | Content |
+| --- | --- |
+| [docs/03-学生必读/00-从这里开始.md](docs/03-学生必读/00-从这里开始.md) | What the software does, how to run it, which file to read first |
+| [01-系统架构与目录导览.md](docs/03-学生必读/01-系统架构与目录导览.md) | Three-layer architecture, role of each file, common pitfalls |
+| [02-后端代码导读.md](docs/03-学生必读/02-后端代码导读.md) | Backend explained as "what happens to one request" |
+| [03-前端代码导读.md](docs/03-学生必读/03-前端代码导读.md) | Four React basics + how the seven pages are organized |
+| [04-核心算法讲解.md](docs/03-学生必读/04-核心算法讲解.md) | Formulas and derivations for forecasting and particle swarm |
+| [05-一次点击到底发生了什么.md](docs/03-学生必读/05-一次点击到底发生了什么.md) | Two full traces: dispatch run, and upload with duplicates |
+| [06-常见问题与调试手册.md](docs/03-学生必读/06-常见问题与调试手册.md) | Symptom-based troubleshooting, reset, adding endpoints |
+
+Source comments: each file starts with what it does, which layer it belongs to and who calls it; key functions document parameters, return values and rationale; algorithm steps are commented section by section (about 26% comment density).
+
+## UI mapping to the design document
+
+| Reference figure | Page | Route |
+| --- | --- | --- |
+| Fig 5-12 login | Login / register | `#/login` |
+| Fig 5-13 data upload | Upload | `#/upload` |
+| Fig 5-15 duplicate warning | Upload (dialog) | `#/upload` |
+| Fig 5-16 model selection | Upload (model picker) | `#/upload` |
+| Fig 5-17 forecast chart | Forecast service | `#/forecast` |
+| Fig 5-18 solver log | Dispatch (console) | `#/dispatch` |
+| Fig 5-19 output plan | Dispatch (load curve) | `#/dispatch` |
+| Fig 5-21 station info | Home | `#/` |
+| Fig 5-22 Z-V curve | Curves (Z-V) | `#/curves` |
+| Fig 5-23 N-H-Q curve | Curves (3D) | `#/curves?tab=nhq` |
+| Fig 5-24 Z-Q curve | Curves (Z-Q) | `#/curves?tab=zq` |
+| Fig 5-25 forecast module | Forecast service | `#/forecast` |
+| Fig 5-26 history module | History | `#/history` |
+
+Colours were sampled from the reference screenshots: background `#1b4b65`, top bar `#102e3e`, buttons `#4472c4`.
+
+## API reference
+
+Request/response fields and error codes: [docs/02-开发文档/接口文档.md](docs/02-开发文档/接口文档.md).
+
+## License
+
+Course/graduation project, for learning purposes only. The university emblem is the property of Northwest A&F University.

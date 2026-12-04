@@ -1,0 +1,27 @@
+区域小水电发电量预测与优化调度系统 V1.0 源程序文件清单
+
+server/src/auth.js                          94 行  起始第 1 页
+server/src/db.js                           197 行  起始第 2 页
+server/src/services/forecast.js            214 行  起始第 6 页
+server/src/services/optimizer.js           342 行  起始第 11 页
+server/src/routes/auth.js                   70 行  起始第 17 页
+server/src/routes/data.js                  190 行  起始第 19 页
+server/src/routes/dispatch.js              173 行  起始第 23 页
+server/src/index.js                         69 行  起始第 26 页
+web/src/api.js                             116 行  起始第 27 页
+web/src/components/Chart.jsx                87 行  起始第 30 页
+web/src/components/TopBar.jsx               43 行  起始第 32 页
+web/src/components/Modal.jsx                32 行  起始第 32 页
+web/src/components/FileDialog.jsx           46 行  起始第 33 页
+web/src/pages/Layout.jsx                    45 行  起始第 34 页
+web/src/pages/Login.jsx                     88 行  起始第 35 页
+web/src/pages/Home.jsx                     155 行  起始第 37 页
+web/src/pages/CurvesPage.jsx               170 行  起始第 40 页
+web/src/pages/ForecastPage.jsx             207 行  起始第 43 页
+web/src/pages/HistoryPage.jsx              205 行  起始第 47 页
+web/src/pages/DispatchPage.jsx             186 行  起始第 51 页
+web/src/pages/UploadPage.jsx               311 行  起始第 55 页
+web/src/main.jsx                            41 行  起始第 61 页
+web/src/App.jsx                             59 行  起始第 62 页
+
+合计 3140 行，63 页

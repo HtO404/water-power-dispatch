@@ -1,0 +1,37 @@
+{
+  "name": "water-power-dispatch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "区域小水电发电量预测与优化调度系统（调度侧）",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "node server/src/index.js",
+    "dev:web": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "start": "node server/src/index.js",
+    "setup": "npm install && npm --prefix web install",
+    "test:unit": "node scripts/test-all.mjs --unit",
+    "test:integration": "node scripts/test-all.mjs --integration",
+    "test:web": "npx vitest run --config config/vitest.config.js",
+    "test:all": "node scripts/test-all.mjs",
+    "pack:win": "npm run build:bundle && electron-builder --config config/electron-builder.yml --win",
+    "pack:dir": "npm run build:bundle && electron-builder --config config/electron-builder.yml --win --dir",
+    "build:bundle": "esbuild server/src/index.js --bundle --platform=node --format=cjs --target=node24 --outfile=build/server.bundle.cjs --external:node:sqlite --log-level=warning"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@vitest/coverage-v8": "^2.1.9",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "jsdom": "^25.0.1",
+    "vitest": "^2.1.9"
+  },
+  "main": "electron/main.cjs",
+  "author": "区域小水电发电量预测与优化调度系统",
+  "workspaces": [
+    "server",
+    "web"
+  ]
+}

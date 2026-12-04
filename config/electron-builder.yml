@@ -1,0 +1,49 @@
+appId: com.sgtx.wpd
+productName: 区域小水电发电量预测与优化调度系统
+copyright: 区域小水电发电量预测与优化调度系统 V1.0
+
+directories:
+  output: release
+  buildResources: assets
+
+# 进包内容：Electron 主进程 + 打包好的后端 bundle + 前端产物 + 图标
+# 开发用的 tests/、docs/、samples/、server/src 源码都不进包
+files:
+  - electron/**/*
+  - build/server.bundle.cjs
+  - assets/icon.ico
+  - web/dist/**/*
+  - package.json
+  - "!**/*.map"
+
+asar: true
+compression: normal
+
+# 直接用 npm 已解压好的 electron，避免打包时联网下载 zip
+electronDist: node_modules/electron/dist
+
+win:
+  icon: assets/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  artifactName: 区域小水电发电量预测与优化调度系统-${arch}.${ext}
+  requestedExecutionLevel: asInvoker
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 区域小水电发电量预测与优化调度系统
+  installerIcon: assets/icon.ico
+  uninstallerIcon: assets/icon.ico
+  runAfterFinish: true
+  artifactName: 区域小水电发电量预测与优化调度系统-安装包.${ext}
+
+portable:
+  artifactName: 区域小水电发电量预测与优化调度系统-绿色版.${ext}
