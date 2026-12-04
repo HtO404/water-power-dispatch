@@ -45,6 +45,8 @@ Development mode (hot reload for both sides):
 npm run dev          # vite on 5173 + api on 3001
 ```
 
+> The repo ships `data/seed/app.db` with demo data only (admin account, 2 stations, 31 days of inflow, 7 days of 96-point output). It is imported automatically on first start, so a fresh clone already has something to look at.
+
 Default account: **admin / admin123**. Or click "No account? Register here" on the login page; a new account automatically gets its own model list.
 
 ## Packaging as a Windows desktop app

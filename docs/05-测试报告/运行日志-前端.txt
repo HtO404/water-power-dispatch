@@ -2,133 +2,12 @@
  RUN  v2.1.9 D:/test/water-power-dispatch
       Coverage enabled with v8
 
- ✓ tests/web/components/FileDialog.test.jsx (5 tests) 83ms
-stderr | tests/web/Login.test.jsx > Login 登录页 > 渲染软件标题、用户名密码框与确认按钮
-⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
-⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
-
- ✓ tests/web/api.test.js (25 tests) 16ms
- ✓ tests/web/Login.test.jsx (6 tests) 116ms
- ✓ tests/web/Home.test.jsx (4 tests) 106ms
-stderr | tests/web/UploadPage.test.jsx > UploadPage 数据上传页 > 渲染左侧导航与主表单字段
-⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
-⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
-Warning: An update to UploadPage inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at UploadPage (D:\test\water-power-dispatch\web\src\pages\UploadPage.jsx:47:38)
-    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
-Warning: An update to UploadPage inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at UploadPage (D:\test\water-power-dispatch\web\src\pages\UploadPage.jsx:47:38)
-    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
-
-stderr | tests/web/UploadPage.test.jsx > UploadPage 数据上传页 > 渲染两个文件导入入口与模型区
-Warning: An update to UploadPage inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at UploadPage (D:\test\water-power-dispatch\web\src\pages\UploadPage.jsx:47:38)
-    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
-Warning: An update to UploadPage inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at UploadPage (D:\test\water-power-dispatch\web\src\pages\UploadPage.jsx:47:38)
-    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
-
- ✓ tests/web/HistoryPage.test.jsx (5 tests) 398ms
- ✓ tests/web/components/Modal.test.jsx (5 tests) 67ms
+ ✓ tests/web/api.test.js (25 tests) 11ms
+ ✓ tests/web/components/Chart.test.jsx (7 tests) 22ms
+ ✓ tests/web/components/Modal.test.jsx (5 tests) 44ms
 stderr | tests/web/CurvesPage.test.jsx > CurvesPage 参数曲线页 > 渲染三个页签
 ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
 ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
-Warning: An update to CurvesPage inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at CurvesPage (D:\test\water-power-dispatch\web\src\pages\CurvesPage.jsx:19:38)
-    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
-Warning: An update to CurvesPage inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at CurvesPage (D:\test\water-power-dispatch\web\src\pages\CurvesPage.jsx:19:38)
-    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
-
-stderr | tests/web/CurvesPage.test.jsx > CurvesPage 参数曲线页 > 切换页签后高亮跟着变
-Warning: An update to CurvesPage inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at CurvesPage (D:\test\water-power-dispatch\web\src\pages\CurvesPage.jsx:19:38)
-    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
-Warning: An update to CurvesPage inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at CurvesPage (D:\test\water-power-dispatch\web\src\pages\CurvesPage.jsx:19:38)
-    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
-
-stderr | tests/web/CurvesPage.test.jsx > CurvesPage 参数曲线页 > 支持 ?tab=nhq 直接打开指定页签
 Warning: An update to CurvesPage inside a test was not wrapped in act(...).
 
 When testing, code that causes React state updates should be wrapped into act(...):
@@ -214,11 +93,71 @@ This ensures that you're testing the behavior the user would see in the browser.
     at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
     at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 
- ✓ tests/web/CurvesPage.test.jsx (6 tests) 258ms
- ✓ tests/web/UploadPage.test.jsx (7 tests) 737ms
-   ✓ UploadPage 数据上传页 > 演示模式 ?demo=dup 会自动弹出重复提醒 412ms
- ✓ tests/web/DispatchPage.test.jsx (6 tests) 347ms
- ✓ tests/web/components/Chart.test.jsx (7 tests) 26ms
+stderr | tests/web/CurvesPage.test.jsx > CurvesPage 参数曲线页 > 切换页签后高亮跟着变
+Warning: An update to CurvesPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at CurvesPage (D:\test\water-power-dispatch\web\src\pages\CurvesPage.jsx:19:38)
+    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: An update to CurvesPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at CurvesPage (D:\test\water-power-dispatch\web\src\pages\CurvesPage.jsx:19:38)
+    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+
+stderr | tests/web/Login.test.jsx > Login 登录页 > 渲染软件标题、用户名密码框与确认按钮
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/web/CurvesPage.test.jsx > CurvesPage 参数曲线页 > 支持 ?tab=nhq 直接打开指定页签
+Warning: An update to CurvesPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at CurvesPage (D:\test\water-power-dispatch\web\src\pages\CurvesPage.jsx:19:38)
+    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: An update to CurvesPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at CurvesPage (D:\test\water-power-dispatch\web\src\pages\CurvesPage.jsx:19:38)
+    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+
+ ✓ tests/web/components/FileDialog.test.jsx (5 tests) 159ms
+ ✓ tests/web/CurvesPage.test.jsx (6 tests) 194ms
+ ✓ tests/web/Home.test.jsx (4 tests) 295ms
+ ✓ tests/web/DispatchPage.test.jsx (6 tests) 206ms
+ ✓ tests/web/Login.test.jsx (6 tests) 250ms
 stderr | tests/web/ForecastPage.test.jsx > ForecastPage 径流预报页 > 渲染标题、量程设置与明细表表头
 Warning: An update to ForecastPage inside a test was not wrapped in act(...).
 
@@ -265,12 +204,73 @@ act(() => {
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
     at ForecastPage (D:\test\water-power-dispatch\web\src\pages\ForecastPage.jsx:12:59)
 
- ✓ tests/web/ForecastPage.test.jsx (6 tests) 274ms
+ ✓ tests/web/ForecastPage.test.jsx (6 tests) 262ms
+ ✓ tests/web/HistoryPage.test.jsx (5 tests) 509ms
+stderr | tests/web/UploadPage.test.jsx > UploadPage 数据上传页 > 渲染左侧导航与主表单字段
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+Warning: An update to UploadPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at UploadPage (D:\test\water-power-dispatch\web\src\pages\UploadPage.jsx:47:38)
+    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: An update to UploadPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at UploadPage (D:\test\water-power-dispatch\web\src\pages\UploadPage.jsx:47:38)
+    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+
+stderr | tests/web/UploadPage.test.jsx > UploadPage 数据上传页 > 渲染两个文件导入入口与模型区
+Warning: An update to UploadPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at UploadPage (D:\test\water-power-dispatch\web\src\pages\UploadPage.jsx:47:38)
+    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: An update to UploadPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at UploadPage (D:\test\water-power-dispatch\web\src\pages\UploadPage.jsx:47:38)
+    at Router (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (D:\test\water-power-dispatch\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+
+ ✓ tests/web/UploadPage.test.jsx (7 tests) 744ms
+   ✓ UploadPage 数据上传页 > 演示模式 ?demo=dup 会自动弹出重复提醒 399ms
  ✓ tests/web/components/TopBar.test.jsx (4 tests) 36ms
 
  Test Files  12 passed (12)
       Tests  86 passed (86)
-   Start at  15:17:53
-   Duration  5.21s (transform 318ms, setup 5.85s, collect 2.61s, tests 2.46s, environment 21.07s, prepare 2.56s)
+   Start at  16:47:12
+   Duration  6.69s (transform 1.30s, setup 6.30s, collect 8.64s, tests 2.73s, environment 29.97s, prepare 4.71s)
 
 JSON report written to D:/test/water-power-dispatch/tests/tmp/vitest.json

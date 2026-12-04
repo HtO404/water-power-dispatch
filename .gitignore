@@ -5,8 +5,13 @@ node_modules/
 web/dist/
 build/
 
-# 运行期数据库（首次启动自动重建）
-data/
+# 运行期数据库：本地跑起来才产生，含个人账号与调度方案，不入库
+data/app.db
+data/app.db-wal
+data/app.db-shm
+
+# 预置种子库（只含 admin 与演示数据）随仓库分发
+!data/seed/
 
 # 测试临时数据（每次跑测试前清空、跑完删除）
 tests/tmp/

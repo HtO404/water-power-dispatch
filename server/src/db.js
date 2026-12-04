@@ -31,9 +31,17 @@ const here = (() => {
 const dataDir = process.env.WPD_DATA_DIR || path.resolve(here, '..', '..', 'data');
 fs.mkdirSync(dataDir, { recursive: true });
 const dbFile = process.env.WPD_DB_FILE || 'app.db';
+const dbPath = path.join(dataDir, dbFile);
+// 仓库里随带一份"干净的演示库"（只含 admin 与演示数据），
+// 首次启动且本地还没有运行库时，先复制它，省得 clone 下来是空的。
+const seedPath = path.join(dataDir, 'seed', dbFile);
+if (!fs.existsSync(dbPath) && fs.existsSync(seedPath)) {
+  fs.copyFileSync(seedPath, dbPath);
+  console.log('[WPD] 首次启动：已从 data/seed/app.db 导入预置演示数据');
+}
 
 /** 数据库连接（单文件 SQLite）*/
-export const db = new DatabaseSync(path.join(dataDir, dbFile));
+export const db = new DatabaseSync(dbPath);
 
 // ---------------------------------------------------------------------------
 // 建表

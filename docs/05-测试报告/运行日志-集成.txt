@@ -1,47 +1,47 @@
 [WPD] users 表为空，已自动创建默认账号 admin / admin123
 ▶ 集成 · 健康检查
-  ✔ GET /health 返回 ok 与服务名 (42.2168ms)
-✔ 集成 · 健康检查 (44.5747ms)
+  ✔ GET /health 返回 ok 与服务名 (27.33ms)
+✔ 集成 · 健康检查 (28.8543ms)
 ▶ 集成 · 认证
-  ✔ 注册新账号返回令牌 (52.3003ms)
-  ✔ 重复注册同名账号返回 409 (3.8476ms)
-  ✔ 用户名过短返回 400 (2.2078ms)
-  ✔ 正确密码登录成功，并带回模型清单 (45.8673ms)
-  ✔ 错误密码登录返回 401 (50.2349ms)
-  ✔ 无令牌访问业务接口返回 401 (9.5146ms)
-  ✔ GET /me 返回当前用户 (3.0064ms)
-✔ 集成 · 认证 (167.7201ms)
+  ✔ 注册新账号返回令牌 (48.5248ms)
+  ✔ 重复注册同名账号返回 409 (8.7456ms)
+  ✔ 用户名过短返回 400 (3.8672ms)
+  ✔ 正确密码登录成功，并带回模型清单 (30.8059ms)
+  ✔ 错误密码登录返回 401 (31.1364ms)
+  ✔ 无令牌访问业务接口返回 401 (17.7367ms)
+  ✔ GET /me 返回当前用户 (15.5446ms)
+✔ 集成 · 认证 (157.0823ms)
 ▶ 集成 · 电站与曲线
-  ✔ GET /stations 返回两座梯级电站 (3.5616ms)
-  ✔ GET /stations/:id 返回单站；不存在返回 404 (12.3235ms)
-  ✔ GET /curves 返回三类曲线 (3.5511ms)
-✔ 集成 · 电站与曲线 (19.7727ms)
+  ✔ GET /stations 返回两座梯级电站 (14.2406ms)
+  ✔ GET /stations/:id 返回单站；不存在返回 404 (14.3294ms)
+  ✔ GET /curves 返回三类曲线 (18.0046ms)
+✔ 集成 · 电站与曲线 (46.8601ms)
 ▶ 集成 · 数据上传与重复校验
-  ✔ POST /inflow/validate 能识别批内重复 (2.6624ms)
-  ✔ POST /inflow/save 正常入库 (7.1565ms)
-  ✔ 同一天再次上传被拒绝（库内重复 → 409） (2.5828ms)
-  ✔ 非法日期返回 409 并在 invalid 中说明原因 (11.0027ms)
-✔ 集成 · 数据上传与重复校验 (23.9ms)
+  ✔ POST /inflow/validate 能识别批内重复 (13.1112ms)
+  ✔ POST /inflow/save 正常入库 (8.7634ms)
+  ✔ 同一天再次上传被拒绝（库内重复 → 409） (5.6669ms)
+  ✔ 非法日期返回 409 并在 invalid 中说明原因 (1.3554ms)
+✔ 集成 · 数据上传与重复校验 (29.1337ms)
 ▶ 集成 · 径流预报
-  ✔ GET /forecast/models 返回四个模型 (2.9292ms)
-  ✔ POST /forecast/run 返回序列、指标与外推值 (13.0905ms)
-  ✔ GET /forecast 能读回已存的预测序列 (2.0536ms)
-✔ 集成 · 径流预报 (18.3991ms)
+  ✔ GET /forecast/models 返回四个模型 (2.8785ms)
+  ✔ POST /forecast/run 返回序列、指标与外推值 (22.1432ms)
+  ✔ GET /forecast 能读回已存的预测序列 (4.3724ms)
+✔ 集成 · 径流预报 (29.6771ms)
 ▶ 集成 · 智能联合调度
-  ✔ POST /dispatch/run 生成方案并落库 (55.9077ms)
-  ✔ GET /dispatch/latest 能恢复上一次方案（刷新不丢现场） (1.6813ms)
-  ✔ GET /dispatch/:id/logs 返回求解日志 (16.0167ms)
-  ✔ GET /dispatch/list 返回方案列表 (15.4812ms)
-  ✔ 对不存在的电站调度返回 404 (15.4009ms)
-✔ 集成 · 智能联合调度 (104.8852ms)
+  ✔ POST /dispatch/run 生成方案并落库 (43.058ms)
+  ✔ GET /dispatch/latest 能恢复上一次方案（刷新不丢现场） (3.3444ms)
+  ✔ GET /dispatch/:id/logs 返回求解日志 (16.3219ms)
+  ✔ GET /dispatch/list 返回方案列表 (1.2718ms)
+  ✔ 对不存在的电站调度返回 404 (13.5113ms)
+✔ 集成 · 智能联合调度 (77.8613ms)
 ▶ 集成 · 历史数据
-  ✔ GET /history/outputs 每天 96 点 (2.2471ms)
-  ✔ GET /history/daily 返回按日期升序的日数据 (13.431ms)
-✔ 集成 · 历史数据 (15.9372ms)
+  ✔ GET /history/outputs 每天 96 点 (16.6238ms)
+  ✔ GET /history/daily 返回按日期升序的日数据 (2.2051ms)
+✔ 集成 · 历史数据 (19.0513ms)
 ▶ 集成 · 模型文件
-  ✔ GET /models 返回已有模型 (1.9328ms)
-  ✔ POST /models 能登记新模型并带上用户 (28.2192ms)
-✔ 集成 · 模型文件 (30.4357ms)
+  ✔ GET /models 返回已有模型 (1.1986ms)
+  ✔ POST /models 能登记新模型并带上用户 (25.9015ms)
+✔ 集成 · 模型文件 (27.3297ms)
 ℹ tests 27
 ℹ suites 8
 ℹ pass 27
@@ -49,4 +49,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1162.3964
+ℹ duration_ms 1147.7192
