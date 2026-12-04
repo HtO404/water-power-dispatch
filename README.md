@@ -9,6 +9,7 @@ A complete, runnable system built to the development plan in *5.4 Software Devel
 - **Algorithms**: pure JavaScript (multi-model inflow forecasting + particle-swarm multi-objective dispatch)
 
 ![Login](docs/01-使用手册/验收截图/01_login.png)
+![Dispatch](docs/01-使用手册/验收截图/07_dispatch.png)
 
 ## Features
 
@@ -21,6 +22,12 @@ A complete, runnable system built to the development plan in *5.4 Software Devel
 | Visualization | Stage-storage (Z-V), turbine characteristic (N-H-Q 3D surface), tailwater rating (Z-Q) |
 | History | Last 7 days of 96-point output, daily energy and unit energy, daily statistics bar chart |
 | Data upload | File parsing, pre-upload duplicate detection, model file selection |
+
+### Requirements
+
+- Node.js **22 or newer** (24.x recommended; the backend uses the built-in `node:sqlite`)
+- Windows 10 / 11 if you want to build the .exe; the web app itself runs on any OS
+- No database server, no Python, no native build tools required
 
 ## Quick start
 
@@ -134,6 +141,63 @@ Colours were sampled from the reference screenshots: background `#1b4b65`, top b
 ## API reference
 
 Request/response fields and error codes: [docs/02-开发文档/接口文档.md](docs/02-开发文档/接口文档.md).
+
+## Contributing (humans and AI agents)
+
+`main` is read-only by convention: **nobody commits or pushes to it directly**, AI agents included.
+
+### 1. Worktree-first workflow
+
+Every change gets its own worktree and branch, cut from the latest `origin/main`:
+
+```bash
+git fetch origin
+git worktree add ../wpd-<topic> -b feat/<topic> origin/main
+cd ../wpd-<topic>
+npm install
+npm run build
+# ...make the change...
+npm run test:all
+git push -u origin feat/<topic>
+```
+
+Then open a pull request with the four sections below. Do not merge your own PR.
+
+Clean up when the PR is closed:
+
+```bash
+git worktree remove ../wpd-<topic>
+git branch -d feat/<topic>
+```
+
+Why a worktree instead of `git checkout -b` in place: the current tree keeps its `node_modules`, `data/app.db` and running dev server untouched, and the reviewer sees exactly one logical change per branch.
+
+### 2. Every proposal must carry four sections
+
+| Section | What reviewers need |
+| --- | --- |
+| **Scope** | Files and layers touched, and explicitly what is *not* touched |
+| **Breaking estimate** | Impact on schema, API, UI, packaging, tests, user data — see the checklist below |
+| **Verification** | Exact commands and expected results, new tests added, manual checklist |
+| **Rollback** | How to revert: `git revert <hash>`, rebuild, restore database |
+
+Breaking-estimate checklist — walk all six rows, do not write 'none' without checking:
+
+| Area | Question to answer |
+| --- | --- |
+| Database | Does the schema in `db.js` change? Does an existing `data/app.db` have to be deleted? |
+| API | Any route, field or status-code change? Does the frontend need the same PR? |
+| UI | Which pages change? Before/after screenshots attached? |
+| Packaging | Does the Electron bundle or installer need rebuilding (`npm run pack:win`)? |
+| Tests | Which of the 168 cases are affected? Which new cases are required? |
+| User data | Would an existing deployment lose or corrupt data? |
+
+### 3. Rules for AI agents
+
+- Same workflow as humans: one worktree, one branch, one PR. No direct pushes to `main`.
+- Never `push --force`, never rewrite shared history, never `git reset` a shared branch.
+- Paste test output verbatim in the PR description; never summarize a failure away.
+- If the change touches the database schema, state the migration path and the data-loss risk **before** writing code.
 
 ## License
 
