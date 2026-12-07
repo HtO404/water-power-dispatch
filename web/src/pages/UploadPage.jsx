@@ -18,7 +18,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import Modal from '../components/Modal.jsx';
-import FileDialog from '../components/FileDialog.jsx';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 
@@ -90,14 +89,16 @@ export default function UploadPage() {
   const [msg, setMsg] = useState('');
   const [lastSaved, setLastSaved] = useState(0);
 
-  // 模型
+  // 模型：picked 是用户在磁盘上选中的文件（还没发给后端），models 是后端已登记的
   const [models, setModels] = useState([]);
-  const [modelFile, setModelFile] = useState('xgboost_model');
-  const [showFileDlg, setShowFileDlg] = useState(false);
+  const [modelId, setModelId] = useState('');
+  const [picked, setPicked] = useState(null);
+  const [loadingModel, setLoadingModel] = useState(false);
 
-  // 两个隐藏的文件输入框
+  // 隐藏的文件输入框：点击按钮才会被触发
   const dailyRef = useRef(null);
   const slotRef = useRef(null);
+  const modelFileRef = useRef(null);
 
   useEffect(() => {
     api.stations().then((r) => setStations(r.stations)).catch(() => {});
@@ -190,6 +191,65 @@ export default function UploadPage() {
     return r.validation;
   }
 
+  /**
+   * 把文件读成 base64（后端按 base64 还原成原始字节）。
+   * 用 FileReader 而不是 Blob.arrayBuffer()：前者在所有浏览器和测试环境（jsdom）里都稳定可用。
+   */
+  function readAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const s = String(reader.result || '');
+        const comma = s.indexOf(',');
+        resolve(comma >= 0 ? s.slice(comma + 1) : s);
+      };
+      reader.onerror = () => reject(new Error('读取文件失败'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /** 选中磁盘上的模型文件（只读取，不登记）*/
+  async function onPickModel(file) {
+    if (!file) return;
+    if (file.size > 32 * 1024 * 1024) {
+      setMsg('这个文件超过 32 MB，不像模型描述文件，请确认选对了');
+      return;
+    }
+    try {
+      const content = await readAsBase64(file);
+      setPicked({ name: file.name, content, size: file.size });
+      setMsg('已选择模型文件：' + file.name + '，点「加载模型」解析并登记');
+    } catch (e) {
+      setMsg('读取文件失败：' + e.message);
+    }
+  }
+
+  /**
+   * 把选中的文件发给后端解析。
+   * 成功 = 文件内容真的存进库了，预报页下拉框立刻能选到；
+   * 失败 = 直接把后端给的原因显示出来（缺哪个字段、格式哪里不对）。
+   */
+  async function loadModel() {
+    if (!picked) {
+      setMsg('请先点「选择模型文件」，从磁盘选一个 .json 模型文件');
+      return;
+    }
+    setLoadingModel(true);
+    setMsg('');
+    try {
+      const r = await api.addModel({ filename: picked.name, content: picked.content, encoding: 'base64' });
+      const list = await api.models();
+      setModels(list.models);
+      setModelId(String(r.model.id));
+      setPicked(null);
+      setMsg('模型已加载：' + r.model.filename + ' · ' + r.model.meta.label + '（已同步到「径流预报服务」）');
+    } catch (e) {
+      setMsg('加载失败：' + e.message);
+    } finally {
+      setLoadingModel(false);
+    }
+  }
+
   return (
     <div style={{ display: 'flex', gap: 8, height: '100%', minHeight: 0 }}>
       {/* 左侧竖排导航 */}
@@ -260,21 +320,20 @@ export default function UploadPage() {
             <div className="row" style={{ gap: 14 }}>
               <span style={{ fontSize: 14, fontWeight: 700 }}>预测模型</span>
               <span className="muted">入库径流</span>
-              <select className="select" style={{ width: 220, height: 26 }} value={modelFile} onChange={(e) => setModelFile(e.target.value)}>
-                {models.map((m) => <option key={m.id} value={m.filename}>{m.filename}</option>)}
-                {!models.length && <option value="xgboost_model">xgboost_model</option>}
+              <select className="select" style={{ width: 260, height: 26 }} value={modelId} onChange={(e) => setModelId(e.target.value)}>
+                <option value="">（尚未加载模型）</option>
+                {models.map((m) => (
+                  <option key={m.id} value={String(m.id)}>
+                    {m.filename}{m.runnable ? '' : '（旧记录，没有文件内容）'}
+                  </option>
+                ))}
               </select>
-              <button className="btn ghost small" onClick={() => setShowFileDlg(true)}>选择模型文件</button>
-              <button className="btn small" onClick={async () => {
-                try {
-                  const r = await api.addModel({ name: '入库径流-' + modelFile, filename: modelFile, kind: modelFile.split('.')[0] });
-                  setModels((prev) => prev.concat([r.model]));
-                  setMsg('模型已加载：' + r.model.filename);
-                } catch (e) {
-                  setMsg(e.message);
-                }
-              }}>加载模型</button>
-              <span className="tiny muted">当前模型：{modelFile}</span>
+              <button className="btn ghost small" onClick={() => modelFileRef.current && modelFileRef.current.click()}>选择模型文件</button>
+              <input ref={modelFileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={(e) => onPickModel(e.target.files && e.target.files[0])} />
+              <button className="btn small" onClick={loadModel} disabled={loadingModel}>{loadingModel ? '加载中...' : '加载模型'}</button>
+              <span className="tiny muted">
+                {picked ? '已选：' + picked.name + '（' + (picked.size / 1024).toFixed(1) + ' KB）' : '支持 XGBoost 导出的 .json，或本软件自有格式 .json'}
+              </span>
             </div>
           </div>
         </div>
@@ -293,18 +352,6 @@ export default function UploadPage() {
             </div>
           )}
         </Modal>
-      )}
-
-      {/* 模型文件选择对话框（图 5-16）*/}
-      {showFileDlg && (
-        <FileDialog
-          title="选择模型文件"
-          defaultPath="此电脑 › 文档 (E:) › 预测模型"
-          accept="模型文件（*.joblib *.h5 *.mod）"
-          files={models.map((m) => ({ name: m.filename, size: m.kind }))}
-          onPick={(name) => { setModelFile(name); setShowFileDlg(false); setMsg('已选择模型文件：' + name); }}
-          onClose={() => setShowFileDlg(false)}
-        />
       )}
     </div>
   );

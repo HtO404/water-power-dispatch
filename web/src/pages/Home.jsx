@@ -12,6 +12,7 @@
  * ============================================================================
  */
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 
 /**
@@ -103,6 +104,7 @@ function ProfileSvg() {
 }
 
 export default function Home() {
+  const nav = useNavigate();
   const [stations, setStations] = useState([]);
   const [err, setErr] = useState('');
 
@@ -126,19 +128,7 @@ export default function Home() {
     return () => { alive = false; };
   }, []);
 
-  const a = stations[0] || {};
-  const b = stations[1] || {};
-
-  // 参数表的内容：每一行 = [字段名, 上游站的值, 下游站的值]
-  const rows = [
-    ['电站名称：', a.name, b.name || ''],
-    ['装机容量：', a.capacityMw ? a.capacityMw + 'MW' : '-', b.capacityMw ? b.capacityMw + 'MW' : '-'],
-    ['正常蓄水位：', a.normalLevel ? a.normalLevel + 'm' : '-', b.normalLevel ? b.normalLevel + 'm' : '-'],
-    ['死水位：', a.deadLevel ? a.deadLevel + 'm' : '-', b.deadLevel ? b.deadLevel + 'm' : '-'],
-    ['上级电站：', a.upStation || '-', b.upStation || '-'],
-    ['下级电站：', a.downStation || '-', b.downStation || '-'],
-    ['梯级流量传播时间：', a.travelTimeMin ? a.travelTimeMin + 'min' : '-', b.travelTimeMin ? b.travelTimeMin + 'min' : '-']
-  ];
+  // 参数表：一个电站一行，新增的电站会自动出现在这里
 
   return (
     <div className="home-wrap">
@@ -150,18 +140,44 @@ export default function Home() {
         </div>
       </div>
       <div className="panel">
-        <div className="panel-body">
-          {err && <div style={{ color: '#ffb4b4' }}>{err}</div>}
-          <div className="param-head">梯级电站基本信息</div>
-          <div className="param-list">
-            {/* React 里列表要 key，用 Fragment 把三列包起来 */}
-            {rows.map((r) => (
-              <React.Fragment key={r[0]}>
-                <span className="k">{r[0]}</span>
-                <span className="v">{r[1] || '—'}</span>
-                <span className="v2">{r[2] || '—'}</span>
-              </React.Fragment>
-            ))}
+        <div className="panel-head">
+          <span>梯级电站基本信息</span>
+          <div className="spacer" />
+          <button className="btn small" onClick={() => nav('/stations')}>+ 新增电站</button>
+        </div>
+        <div className="panel-body" style={{ padding: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+          {err && <div style={{ color: '#ffb4b4', padding: '6px 10px' }}>{err}</div>}
+          <div className="table-scroll" style={{ flex: 1, minHeight: 0 }}>
+            <table className="grid-table">
+              <thead>
+                <tr>
+                  <th>电站名称</th>
+                  <th>装机容量（MW）</th>
+                  <th>正常蓄水位（m）</th>
+                  <th>死水位（m）</th>
+                  <th>上级电站</th>
+                  <th>下级电站</th>
+                  <th>传播时间（min）</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stations.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.name}</td>
+                    <td>{s.capacityMw}</td>
+                    <td>{s.normalLevel}</td>
+                    <td>{s.deadLevel}</td>
+                    <td>{s.upStation || '—'}</td>
+                    <td>{s.downStation || '—'}</td>
+                    <td>{s.travelTimeMin == null ? '—' : s.travelTimeMin}</td>
+                  </tr>
+                ))}
+                {!stations.length && <tr><td colSpan={7} style={{ padding: 24 }}>还没有电站，点右上角「+ 新增电站」</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <div className="tiny muted" style={{ padding: '6px 10px' }}>
+            共 {stations.length} 座电站 · 增删改请点上方「+ 新增电站」或导航「电站管理」
           </div>
         </div>
       </div>

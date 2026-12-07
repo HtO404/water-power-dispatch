@@ -19,7 +19,7 @@
  */
 
 /** 一天被切成多少个 15 分钟时段 */
-const SLOTS = 96;
+export const SLOTS = 96;
 /** 每个时段的秒数（15 分钟 = 900 秒） */
 const SLOT_SECONDS = 900;
 
@@ -211,7 +211,7 @@ function evaluate(plan24, ctx) {
  * @param {number[][]} zvPoints Z-V 曲线控制点
  * @returns {object} { times, plan96, levels, flows, summary, history, logs }
  */
-export function optimizeDispatch(station, params, zvPoints) {
+export function optimizeDispatch(station, params, zvPoints, inflow96Override) {
   // 参数默认值：前端没传就用这套
   const cfg = Object.assign({
     startLevel: station.normal_level - (station.normal_level - station.dead_level) * 0.5,
@@ -222,8 +222,13 @@ export function optimizeDispatch(station, params, zvPoints) {
   }, params || {});
 
   const lookup = makeVolumeLookup(zvPoints);
-  const inflow96 = new Array(SLOTS).fill(cfg.dailyInflow);   // 简化：一天按日均入库处理
+  // 默认一天按日均入库处理；梯级联合调度时由上层传入"逐时段入库过程"
+  // （上游下泄按传播时间平移后叠加到区间入流）
+  const inflow96 = Array.isArray(inflow96Override) && inflow96Override.length === SLOTS
+    ? inflow96Override.map(Number)
+    : new Array(SLOTS).fill(cfg.dailyInflow);
   const ctx = { station, lookup, inflow96, startLevel: cfg.startLevel, ecoFlow: cfg.ecoFlow };
+  const meanInflow = inflow96.reduce((s, v) => s + v, 0) / SLOTS;
 
   const dim = 24;              // 决策变量维度
   const NP = cfg.particles;    // 粒子个数
@@ -231,7 +236,7 @@ export function optimizeDispatch(station, params, zvPoints) {
   const vmax = station.capacity_mw;
 
   // 只靠来水能发的功率上限，用来生成"像样"的初始粒子
-  const pCap = Math.min(vmax, (cfg.dailyInflow * 9.81 * (station.efficiency || 0.85) * (station.rated_head || 20)) / 1000);
+  const pCap = Math.min(vmax, (meanInflow * 9.81 * (station.efficiency || 0.85) * (station.rated_head || 20)) / 1000);
 
   const pos = [];       // 粒子位置（方案）
   const vel = [];       // 粒子速度（每次移动多少）
@@ -294,7 +299,7 @@ export function optimizeDispatch(station, params, zvPoints) {
   const logs = [];
   logs.push({ level: 'info', message: '[算法初始化] 电站=' + station.name + ' 装机=' + station.capacity_mw + 'MW 额定水头=' + (station.rated_head || 20) + 'm 决策维度=' + dim + '(整点出力) 插值至96点(15min)' });
   logs.push({ level: 'info', message: '[目标函数] max E=ΣP(t)·Δt ；约束 ' + station.dead_level + 'm≤Z(t)≤' + station.normal_level + 'm ；出库≥生态流量 ' + cfg.ecoFlow + ' m3/s' });
-  logs.push({ level: 'info', message: '[边界条件] 日均入库径流=' + cfg.dailyInflow + ' m3/s ，起调水位=' + cfg.startLevel.toFixed(2) + ' m ，径流可发功率上限≈' + pCap.toFixed(2) + ' MW' });
+  logs.push({ level: 'info', message: '[边界条件] 逐时段入库均值=' + meanInflow.toFixed(2) + ' m3/s（' + (Array.isArray(inflow96Override) ? '梯级叠加后' : '按日均入库') + '），起调水位=' + cfg.startLevel.toFixed(2) + ' m ，径流可发功率上限≈' + pCap.toFixed(2) + ' MW' });
   logs.push({ level: 'info', message: '[粒子群] 种群=' + NP + ' 迭代=' + ITER + ' w=0.72 c1=1.6 c2=1.6' });
   const show = [0, 1, 2, 4, 9, 19, 39, ITER - 1].filter((v, i, a) => v < ITER && a.indexOf(v) === i);
   for (const idx of show) {

@@ -22,6 +22,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login.jsx';
 import Layout from './pages/Layout.jsx';
 import Home from './pages/Home.jsx';
+import StationManagePage from './pages/StationManagePage.jsx';
 import CurvesPage from './pages/CurvesPage.jsx';
 import ForecastPage from './pages/ForecastPage.jsx';
 import DispatchPage from './pages/DispatchPage.jsx';
@@ -47,6 +48,7 @@ export default function App() {
         }
       >
         <Route index element={<Home />} />
+        <Route path="stations" element={<StationManagePage />} />
         <Route path="curves" element={<CurvesPage />} />
         <Route path="forecast" element={<ForecastPage />} />
         <Route path="dispatch" element={<DispatchPage />} />

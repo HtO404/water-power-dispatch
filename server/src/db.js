@@ -63,11 +63,36 @@ db.exec([
   'CREATE TABLE IF NOT EXISTS forecasts (id INTEGER PRIMARY KEY AUTOINCREMENT, station_id INTEGER NOT NULL, date TEXT NOT NULL, actual REAL, predicted REAL, model TEXT, created_at TEXT NOT NULL, UNIQUE(station_id, date, model));',
   // 调度方案存档：result 存整份 JSON（96 点出力/水位/流量/指标/日志），刷新页面能恢复
   'CREATE TABLE IF NOT EXISTS dispatches (id INTEGER PRIMARY KEY AUTOINCREMENT, station_id INTEGER NOT NULL, created_at TEXT NOT NULL, params TEXT NOT NULL, result TEXT NOT NULL, total_energy REAL, water_balance REAL);',
-  // 模型文件登记：用户选了哪个模型文件，对应方案里的"模型管理"
-  'CREATE TABLE IF NOT EXISTS model_files (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT NOT NULL, filename TEXT, kind TEXT, created_at TEXT NOT NULL);',
+  // 模型文件：v1.0 只记了文件名，v1.1 起同时存下文件内容（spec），预报页才能真正跑它
+  'CREATE TABLE IF NOT EXISTS model_files (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT NOT NULL, filename TEXT, kind TEXT, format TEXT, spec TEXT, sha256 TEXT, size_bytes INTEGER, model_meta TEXT, loaded_at TEXT, created_at TEXT NOT NULL);',
   // 求解日志：前端"调度方案代码调试"面板读的就是这张表
   'CREATE TABLE IF NOT EXISTS debug_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, dispatch_id INTEGER, ts TEXT NOT NULL, level TEXT NOT NULL, message TEXT NOT NULL);'
 ].join('\n'));
+
+/**
+ * 老库补列：v1.0 的数据库里 model_files 只有 id/name/filename/kind/created_at。
+ * ALTER TABLE ADD COLUMN 只加空列，不动已有行，所以老实例升级后：
+ *   - 之前登记过的模型仍能列出来（只是没有文件内容，不能参与计算）
+ *   - 再加载的新模型会带完整内容，可以正常预测
+ * 不需要删库重建，也不会丢任何数据。
+ */
+function ensureColumns(table, columns) {
+  const have = new Set(db.prepare('PRAGMA table_info(' + table + ')').all().map((c) => c.name));
+  for (const col of Object.keys(columns)) {
+    if (have.has(col)) continue;
+    db.exec('ALTER TABLE ' + table + ' ADD COLUMN ' + col + ' ' + columns[col]);
+    console.log('[WPD] 数据库迁移：' + table + '.' + col + ' 已补齐');
+  }
+}
+
+ensureColumns('model_files', {
+  format: 'TEXT',
+  spec: 'TEXT',
+  sha256: 'TEXT',
+  size_bytes: 'INTEGER',
+  model_meta: 'TEXT',
+  loaded_at: 'TEXT'
+});
 
 // ---------------------------------------------------------------------------
 // 日期小工具
