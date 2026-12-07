@@ -365,12 +365,15 @@ input, select { font-family: inherit; }
   color: #222;
   border: 1px solid #8a8a8a;
   min-width: 420px;
-  max-width: 640px;
+  max-width: 760px;
   box-shadow: 0 12px 32px rgba(0,0,0,0.4);
 }
 .modal-title { background: #e9e9e9; border-bottom: 1px solid #c8c8c8; padding: 5px 10px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
 .modal-title .x { margin-left: auto; cursor: pointer; color: #555; padding: 0 4px; }
-.modal-body { padding: 16px 18px; font-size: 13px; line-height: 1.6; max-height: 320px; overflow: auto; }
+.modal-body { padding: 16px 18px; font-size: 13px; line-height: 1.6; max-height: 66vh; overflow: auto; }
+/* 表单标签在弹窗里必须换成深色：全站 --text 是浅色（#eaf6ff），
+   而弹窗是浅灰底（#f2f2f2），沿用浅色会变成白字白底，看起来"没有字"。*/
+.modal .form-row label { color: #333; width: 128px; }
 .modal-foot { padding: 8px 10px 12px; display: flex; justify-content: flex-end; }
 .modal-foot .btn { background: #2f6fd0; border-color: #24579f; min-width: 76px; }
 .dup-dates { color: #333; font-family: "Consolas", monospace; font-size: 12px; line-height: 1.7; word-break: break-all; }

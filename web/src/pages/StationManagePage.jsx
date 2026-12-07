@@ -194,7 +194,7 @@ export default function StationManagePage() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 20px' }}>
             <div className="form-row" style={{ marginBottom: 0 }}>
               <label>电站编码：</label>
-              <input className="input" value={form.code} onChange={(e) => set('code', e.target.value)} placeholder="如 XSD（2~16 位字母数字）" />
+              <input className="input" value={form.code} onChange={(e) => set('code', e.target.value)} placeholder="如 XSD" />
             </div>
             <div className="form-row" style={{ marginBottom: 0 }}>
               <label>电站名称：</label>
