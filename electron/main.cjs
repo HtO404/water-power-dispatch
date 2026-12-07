@@ -51,7 +51,7 @@ function createWindow(port) {
     height: 820,
     minWidth: 1150,
     minHeight: 700,
-    title: '区域小水电发电量预测与优化调度系统 V1.0',
+    title: '区域小水电发电量预测与优化调度系统 V1.1',
     autoHideMenuBar: true,
     backgroundColor: '#1b4b65',
     show: false,

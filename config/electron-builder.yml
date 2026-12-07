@@ -1,6 +1,6 @@
 appId: com.sgtx.wpd
 productName: 区域小水电发电量预测与优化调度系统
-copyright: 区域小水电发电量预测与优化调度系统 V1.0
+copyright: 区域小水电发电量预测与优化调度系统 V1.1
 
 directories:
   output: release

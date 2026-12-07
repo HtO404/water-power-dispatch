@@ -1,6 +1,6 @@
 {
   "name": "water-power-dispatch",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "区域小水电发电量预测与优化调度系统（调度侧）",

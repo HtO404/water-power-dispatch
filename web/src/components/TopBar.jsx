@@ -31,7 +31,7 @@ export default function TopBar() {
     <div className="topbar">
       {/* 校标常驻左上角，每个页面都能看到 */}
       <img className="topbar-logo" src="/school-logo.png" alt="西北农林科技大学" />
-      <div className="brand">区域小水电发电量预测与优化调度应用软件1.0(调度侧)</div>
+      <div className="brand">区域小水电发电量预测与优化调度应用软件1.1(调度侧)</div>
       <div className="clock">
         <span>{date}</span>
         <span>{time}</span>

@@ -1,4 +1,4 @@
-# Regional Small Hydropower Generation Forecasting & Optimal Dispatch System v1.0 (Dispatch Side)
+# Regional Small Hydropower Generation Forecasting & Optimal Dispatch System v1.1 (Dispatch Side)
 
 **English** | [中文](README.zh-CN.md)
 
@@ -56,9 +56,9 @@ The plan requires installing a single .exe, so the project ships as a standard W
 
 | Artifact | Location | Notes |
 | --- | --- | --- |
-| Installer | release/交付包-V1.0/…-安装包.exe | NSIS wizard, selectable directory, desktop and start-menu shortcuts |
-| Portable | release/交付包-V1.0/…-绿色版.exe | Double-click to run, no registry writes |
-| Manual | release/交付包-V1.0/安装与使用说明.txt | Version differences, data location, uninstall, FAQ |
+| Installer | release/交付包-V1.1/…-安装包.exe | NSIS wizard, selectable directory, desktop and start-menu shortcuts |
+| Portable | release/交付包-V1.1/…-绿色版.exe | Double-click to run, no registry writes |
+| Manual | release/交付包-V1.1/安装与使用说明.txt | Version differences, data location, uninstall, FAQ |
 
 Rebuild:
 
