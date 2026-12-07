@@ -41,8 +41,10 @@ const PORT = Number(process.env.PORT || 3001);
 
 // 允许跨域：开发时前端跑 5173、后端跑 3001，不放开浏览器会拦住请求
 app.use(cors());
-// 解析请求体里的 JSON，不写这行 req.body 永远是 undefined
-app.use(express.json({ limit: '20mb' }));
+// 解析请求体里的 JSON，不写这行 req.body 永远是 undefined。
+// 上限 64MB 是为了「加载模型文件」那条接口：文件先转成 base64 再放进 JSON，
+// 体积会涨约 1/3（32MB 的模型 → 约 43MB 请求体），留足余量。
+app.use(express.json({ limit: '64mb' }));
 
 /** 健康检查：运维探活用，也方便确认服务到底起没起来 */
 app.get('/api/health', (req, res) => {

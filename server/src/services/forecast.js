@@ -25,7 +25,8 @@
  *   lag     —— 回看多少个历史点
  *   jitter  —— 模型波动的幅度
  */
-const MODEL_PRESETS = {
+/** 内置模型清单（导出给模型加载/列表接口共用，避免两处写两份）*/
+export const MODEL_PRESETS = {
   xgboost_model: { label: 'XGBoost 回归树', depth: 6, lr: 0.08, lag: 3, jitter: 1.0 },
   lstm_model: { label: 'LSTM 长短期记忆网络', depth: 2, lr: 0.02, lag: 5, jitter: 0.55 },
   arima: { label: 'ARIMA(2,1,1)', depth: 2, lr: 1, lag: 2, jitter: 1.4 },
@@ -92,8 +93,11 @@ function detNoise(i, seed) {
  * @returns {object} { points, future, metrics }
  */
 export function predictSeries(actual, modelKey, opts) {
-  const cfg = MODEL_PRESETS[modelKey] || MODEL_PRESETS.xgboost_model;
+  const preset = MODEL_PRESETS[modelKey] || MODEL_PRESETS.xgboost_model;
   const o = Object.assign({ seed: 7, horizon: 0 }, opts || {});
+  // opts.params 允许外部模型文件覆盖这四个"性格参数"（depth/lr/lag/jitter），
+  // 但 label 之类的展示字段仍以预设为准。
+  const cfg = Object.assign({}, preset, o.params || {});
   const n = actual.length;
   const pred = new Array(n).fill(0);
 

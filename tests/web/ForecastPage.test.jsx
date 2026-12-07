@@ -38,8 +38,8 @@ function setup() {
     forecastModels.mockReset().mockResolvedValue({
       ok: true,
       models: [
-        { key: 'xgboost_model', label: 'XGBoost 回归树' },
-        { key: 'lstm_model', label: 'LSTM 长短期记忆网络' }
+        { key: 'xgboost_model', label: 'XGBoost 回归树', shortLabel: 'XGBoost 回归树', source: 'builtin' },
+        { key: 'lstm_model', label: 'LSTM 长短期记忆网络', shortLabel: 'LSTM 长短期记忆网络', source: 'builtin' }
       ]
     });
     forecastGet.mockReset().mockResolvedValue({ ok: true, series: SERIES });
@@ -78,7 +78,8 @@ describe('ForecastPage 径流预报页', () => {
   it('切换模型会重新拉取预测', async () => {
     render(<ForecastPage />);
     await waitFor(() => expect(forecastGet).toHaveBeenCalledTimes(1));
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'lstm_model' } });
+    // 页面有两个下拉：第 0 个是电站，第 1 个是模型
+    fireEvent.change(screen.getAllByRole('combobox')[1], { target: { value: 'lstm_model' } });
     await waitFor(() => expect(forecastGet).toHaveBeenCalledWith(1, 'lstm_model'));
   });
 

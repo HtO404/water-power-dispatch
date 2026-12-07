@@ -65,7 +65,7 @@ export default function ForecastPage() {
       const r = await api.forecastRun({ stationId, model, horizon: 3 });
       setSeries(r.series || []);
       setMetrics(r.metrics);
-      setMsg('预测完成：' + r.modelLabel + '，平均绝对百分比误差 ' + r.metrics.mape + '%');
+      setMsg('预测完成：' + r.modelLabel + (r.format && r.format !== 'builtin' ? '（来自模型文件）' : '') + '，平均绝对百分比误差 ' + r.metrics.mape + '%');
     } catch (e) {
       setMsg(e.message);
     } finally {
@@ -138,9 +138,23 @@ export default function ForecastPage() {
 
             <div className="spacer" />
 
-            {/* 模型下拉：选项来自后端 /forecast/models */}
-            <select className="select" style={{ width: 130, height: 26 }} value={model} onChange={(e) => setModel(e.target.value)}>
-              {models.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
+            {/* 电站下拉：换电站后重新读该站的预测结果 */}
+            <span>电站</span>
+            <select className="select" style={{ width: 110, height: 26 }} value={stationId} onChange={(e) => setStationId(Number(e.target.value))}>
+              {stations.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+
+            {/* 模型下拉：内置 4 个 + 「数据上传」页加载过的模型文件 */}
+            <select
+              className="select"
+              style={{ width: 190, height: 26 }}
+              value={model}
+              title={(models.find((m) => m.key === model) || {}).label || ''}
+              onChange={(e) => setModel(e.target.value)}
+            >
+              {models.map((m) => (
+                <option key={m.key} value={m.key}>{m.shortLabel || m.label}</option>
+              ))}
               {!models.length && <option value="xgboost_model">XGBoost 回归树</option>}
             </select>
             <button className="btn small" onClick={runForecast} disabled={busy}>{busy ? '计算中...' : '重新预测'}</button>

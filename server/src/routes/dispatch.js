@@ -15,16 +15,21 @@
  */
 import { Router } from 'express';
 import { db, curvePoints } from '../db.js';
-import { predictSeries, listModels } from '../services/forecast.js';
-import { optimizeDispatch } from '../services/optimizer.js';
+import { predictSeries, MODEL_PRESETS } from '../services/forecast.js';
+import { listAvailableModels, predictWithLoadedModel } from '../services/modeling.js';
+import { optimizeDispatch, SLOTS } from '../services/optimizer.js';
 
 const router = Router();
 
 /* ======================= 径流预报 ======================= */
 
-/** GET /api/forecast/models  四个可选模型（前端下拉框）*/
+/**
+ * GET /api/forecast/models  预报模型下拉框的选项
+ * = 内置 4 个 + 用户在「数据上传」页加载过的模型文件（key 形如 file:12）
+ */
 router.get('/forecast/models', (req, res) => {
-  res.json({ ok: true, models: listModels() });
+  const rows = db.prepare('SELECT id,name,filename,format,spec FROM model_files WHERE spec IS NOT NULL ORDER BY id').all();
+  res.json({ ok: true, models: listAvailableModels(rows) });
 });
 
 /**
@@ -78,7 +83,25 @@ router.post('/forecast/run', (req, res) => {
     dateSeq = rows.map((r) => r.date);
   }
 
-  const result = predictSeries(actualSeq, model, { horizon, seed: 7 });
+  // 模型分两类：内置（xgboost_model 等）与用户加载的文件（file:<id>）
+  let result;
+  if (model.startsWith('file:')) {
+    const modelId = Number(model.slice(5));
+    const row = db.prepare('SELECT id,name,filename,format,spec FROM model_files WHERE id=?').get(modelId);
+    if (!row || !row.spec) {
+      return res.status(400).json({ ok: false, error: '所选模型文件不存在或内容不完整，请回到「数据上传」页重新加载' });
+    }
+    try {
+      result = predictWithLoadedModel(row, actualSeq, { horizon });
+    } catch (e) {
+      return res.status(400).json({ ok: false, error: '模型推理失败：' + e.message });
+    }
+  } else {
+    if (!MODEL_PRESETS[model]) {
+      return res.status(400).json({ ok: false, error: '未知模型「' + model + '」，可选：' + Object.keys(MODEL_PRESETS).join(' / ') });
+    }
+    result = predictSeries(actualSeq, model, { horizon, seed: 7 });
+  }
   const series = result.points.map((v, i) => ({ date: dateSeq?.[i] || String(i + 1), actual: actualSeq[i], predicted: v }));
 
   const now = new Date().toISOString();
@@ -89,6 +112,7 @@ router.post('/forecast/run', (req, res) => {
     ok: true,
     model,
     modelLabel: result.modelLabel,
+    format: result.format || 'builtin',
     series,
     future: result.future,
     metrics: result.metrics,
@@ -97,6 +121,66 @@ router.post('/forecast/run', (req, res) => {
 });
 
 /* ======================= 智能联合调度 ======================= */
+
+/**
+ * 构造本站一天 96 点的入库流量，并处理梯级传导。
+ *
+ * 规则：
+ *   本站入库(t) = 区间入流 + 上游下泄(t - 传播延迟)
+ *   - "区间入流"就是用户填的日均入库径流（没配上游时，它等于全部入库）
+ *   - 传播延迟 = ceil(流量传播时间 / 15min)，因为一个时段就是 15 分钟
+ *   - 上游下泄取它「最近一次调度方案」的 flows 数组
+ *
+ * 为什么不自动先算上游：一次请求只算一个站，串级计算会让等待变长、
+ * 也让用户看不清是谁的结果。日志里会提示"先算上游"。
+ *
+ * @param {object} stationRow 本站数据库行（要 up_station / travel_time_min）
+ * @param {number} localInflow 区间入流 m³/s
+ * @returns {{inflow96:number[], logs:object[]}}
+ */
+function buildCascadeInflow(stationRow, localInflow) {
+  const inflow96 = new Array(SLOTS).fill(Number(localInflow) || 0);
+  const logs = [];
+  const upName = stationRow.up_station;
+  if (!upName || upName === '/') return { inflow96, logs };
+
+  const up = db.prepare('SELECT id,name FROM stations WHERE name=? OR UPPER(code)=?')
+    .get(upName, String(upName).toUpperCase());
+  if (!up) {
+    logs.push({ level: 'warn', message: '[梯级] 配置的上游电站「' + upName + '」不存在，本次按单站调度' });
+    return { inflow96, logs };
+  }
+
+  const lastRow = db.prepare('SELECT result FROM dispatches WHERE station_id=? ORDER BY id DESC LIMIT 1').get(up.id);
+  if (!lastRow) {
+    logs.push({ level: 'warn', message: '[梯级] 上游电站「' + up.name + '」还没有调度方案，请先算它，本次按单站调度' });
+    return { inflow96, logs };
+  }
+
+  let upFlows = null;
+  try {
+    upFlows = JSON.parse(lastRow.result).flows;
+  } catch (e) {
+    upFlows = null;
+  }
+  if (!Array.isArray(upFlows) || upFlows.length !== SLOTS) {
+    logs.push({ level: 'warn', message: '[梯级] 上游方案里没有可用的下泄过程，本次按单站调度' });
+    return { inflow96, logs };
+  }
+
+  const travel = Number(stationRow.travel_time_min || 0);
+  const lag = Math.min(SLOTS - 1, Math.max(0, Math.round(travel / 15)));
+  const local = Number(localInflow) || 0;
+  for (let s = 0; s < SLOTS; s++) {
+    const src = s - lag;
+    inflow96[s] = local + (Number(upFlows[src >= 0 ? src : 0]) || 0);
+  }
+  logs.push({
+    level: 'info',
+    message: '[梯级] 上游「' + up.name + '」最近一次方案的下泄过程，按传播时间 ' + travel + ' min（' + lag + ' 个 15min 时段）延迟后叠加到本站入库；本站区间入流 ' + local + ' m³/s'
+  });
+  return { inflow96, logs };
+}
 
 /**
  * POST /api/dispatch/run  跑一次优化调度
@@ -130,7 +214,10 @@ router.post('/dispatch/run', (req, res) => {
   const latest = db.prepare('SELECT inflow FROM inflow_daily WHERE station_id=? ORDER BY date DESC LIMIT 1').get(stationId);
   const params = Object.assign({ dailyInflow: latest ? latest.inflow : 78 }, req.body?.params || {});
 
-  const result = optimizeDispatch(station, params, zv);
+  // 梯级传导：本站若配置了上游电站，把上游最近一次方案的下泄过程按传播时间延迟后叠加进来
+  const cascade = buildCascadeInflow(st, params.dailyInflow);
+  const result = optimizeDispatch(station, params, zv, cascade.inflow96);
+  if (cascade.logs.length) result.logs = cascade.logs.concat(result.logs);
 
   const now = new Date().toISOString();
   const info = db.prepare('INSERT INTO dispatches (station_id,created_at,params,result,total_energy,water_balance) VALUES (?,?,?,?,?,?)')

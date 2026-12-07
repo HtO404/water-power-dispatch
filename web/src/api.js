@@ -89,6 +89,9 @@ export const api = {
   stations: () => request('/stations'),
   station: (id) => request('/stations/' + id),
   curves: (stationId) => request('/curves?stationId=' + stationId),
+  createStation: (payload) => request('/stations', { method: 'POST', body: JSON.stringify(payload) }),
+  updateStation: (id, payload) => request('/stations/' + id, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteStation: (id) => request('/stations/' + id, { method: 'DELETE' }),
 
   // 径流数据
   inflow: (stationId, limit = 31) => request('/inflow?stationId=' + stationId + '&limit=' + limit),
@@ -110,7 +113,8 @@ export const api = {
   historyOutputs: (stationId, days = 7) => request('/history/outputs?stationId=' + stationId + '&days=' + days),
   historyDaily: (stationId, days = 7) => request('/history/daily?stationId=' + stationId + '&days=' + days),
 
-  // 模型文件
+  // 模型文件（addModel 现在要把文件内容一起带上去，后端会真正解析）
   models: () => request('/models'),
-  addModel: (payload) => request('/models', { method: 'POST', body: JSON.stringify(payload) })
+  addModel: (payload) => request('/models', { method: 'POST', body: JSON.stringify(payload) }),
+  deleteModel: (id) => request('/models/' + id, { method: 'DELETE' })
 };

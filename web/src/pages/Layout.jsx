@@ -14,6 +14,7 @@ import TopBar from '../components/TopBar.jsx';
 // 导航配置：改这里就能加/减页签
 const tabs = [
   { to: '/', label: '首页', end: true },          // end: true 表示必须完全匹配 '/'，否则所有路径都是 active
+  { to: '/stations', label: '电站管理' },
   { to: '/curves', label: '电站参数曲线' },
   { to: '/forecast', label: '径流预报服务' },
   { to: '/dispatch', label: '智能联合调度' },

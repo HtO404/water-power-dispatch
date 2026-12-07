@@ -15,13 +15,14 @@ A complete, runnable system built to the development plan in *5.4 Software Devel
 
 | Module | Capability |
 | --- | --- |
-| Auth & model management | Register/login, scrypt password hashing, HMAC tokens, per-user model list |
+| Auth & model management | Register/login, scrypt password hashing, HMAC tokens; **loaded model files actually drive predictions** (XGBoost official JSON or the built-in JSON descriptor) |
+| Station management | **Add / edit / delete stations** with upstream-downstream links and travel time; three parameter curves are generated on save |
 | Hydrological data | Manual entry and Excel/CSV batch import, duplicate and invalid-value checks, SQLite storage |
-| Inflow forecasting | Four models (XGBoost / LSTM / ARIMA / Holt-Winters), 31-day comparison chart, MAE/RMSE/MAPE |
-| Optimal dispatch | Particle swarm produces a 96-point output plan; maximize energy while balancing water volume, subject to dead level, normal pool level and ecological flow |
+| Inflow forecasting | Four built-in models (XGBoost / LSTM / ARIMA / Holt-Winters) plus user-loaded model files, 31-day comparison chart, MAE/RMSE/MAPE |
+| Optimal dispatch | Particle swarm produces a 96-point output plan; maximize energy while balancing water volume, subject to dead level, normal pool level and ecological flow; **cascades inflow from upstream using the configured travel time** |
 | Visualization | Stage-storage (Z-V), turbine characteristic (N-H-Q 3D surface), tailwater rating (Z-Q) |
 | History | Last 7 days of 96-point output, daily energy and unit energy, daily statistics bar chart |
-| Data upload | File parsing, pre-upload duplicate detection, model file selection |
+| Data upload | File parsing, pre-upload duplicate detection, model file loading with explicit failure reasons |
 
 ### Requirements
 
@@ -81,10 +82,10 @@ Three layers, no external services (Node's built-in `node:test` for the backend,
 | --- | --- | --- |
 | Unit | npm run test:unit | auth hashing/tokens, db curves and dates, four forecasting models, optimizer lookup and dispatch |
 | Integration | npm run test:integration | boots the whole Express app on a random port, exercises all 11 route groups over real HTTP |
-| Frontend | npm run test:web | api wrapper, 4 shared components, 7 pages |
+| Frontend | npm run test:web | api wrapper, 4 shared components, 8 pages |
 | Full + report | npm run test:all | unit → integration → frontend → report |
 
-- **168** test cases. Temporary data goes to `tests/tmp/`, cleared before each run and deleted afterwards; only the report stays in the repo.
+- **203** test cases. Temporary data goes to `tests/tmp/`, cleared before each run and deleted afterwards; only the report stays in the repo.
 - Report: [docs/05-测试报告/测试报告.md](docs/05-测试报告/测试报告.md) (details, coverage, how to rerun).
 
 ## Project layout
@@ -94,14 +95,14 @@ See the full path map in [docs/项目结构说明.md](docs/项目结构说明.md
 ```
 water-power-dispatch/
 ├─ server/src/        backend: entry, data layer, auth, routes, algorithms
-├─ web/src/           frontend: seven pages + shared components
+├─ web/src/           frontend: eight pages + shared components
 ├─ electron/          desktop shell (Electron main process)
 ├─ tests/             unit / integration / frontend tests
-├─ scripts/           dev, test-all, mktoken
+├─ scripts/           dev, test-all, mktoken, model-runner (run a model standalone)
 ├─ config/            packaging and test configuration
 ├─ assets/            icon and university emblem
 ├─ docs/              manuals, dev docs, student guide, copyright filing, test report
-├─ samples/           sample Excel files
+├─ samples/           sample Excel files + models/ sample model files
 ├─ data/              runtime database (created on first start)
 └─ release/           deliverables (installer, portable exe, source zips)
 ```
@@ -117,6 +118,7 @@ water-power-dispatch/
 | [04-核心算法讲解.md](docs/03-学生必读/04-核心算法讲解.md) | Formulas and derivations for forecasting and particle swarm |
 | [05-一次点击到底发生了什么.md](docs/03-学生必读/05-一次点击到底发生了什么.md) | Two full traces: dispatch run, and upload with duplicates |
 | [06-常见问题与调试手册.md](docs/03-学生必读/06-常见问题与调试手册.md) | Symptom-based troubleshooting, reset, adding endpoints |
+| [07-模型文件与新增电站.md](docs/03-学生必读/07-模型文件与新增电站.md) | Loading model files, verifying results, adding stations and cascade routing |
 
 Source comments: each file starts with what it does, which layer it belongs to and who calls it; key functions document parameters, return values and rationale; algorithm steps are commented section by section (about 26% comment density).
 
@@ -137,6 +139,7 @@ Source comments: each file starts with what it does, which layer it belongs to a
 | Fig 5-24 Z-Q curve | Curves (Z-Q) | `#/curves?tab=zq` |
 | Fig 5-25 forecast module | Forecast service | `#/forecast` |
 | Fig 5-26 history module | History | `#/history` |
+| — (added beyond the design doc) | Station management | `#/stations` |
 
 Colours were sampled from the reference screenshots: background `#1b4b65`, top bar `#102e3e`, buttons `#4472c4`.
 
