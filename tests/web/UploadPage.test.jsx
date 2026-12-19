@@ -101,7 +101,7 @@ describe('UploadPage 数据上传页', () => {
     renderPage();
     const payload = JSON.stringify({ format: 'wpd-model', kind: 'xgboost_model', name: '测试模型' });
     const file = new File([payload], 'm.json', { type: 'application/json' });
-    const input = document.querySelector('input[accept=".json,application/json"]');
+    const input = document.querySelector('input[accept*=".onnx"]');
     fireEvent.change(input, { target: { files: [file] } });
 
     await waitFor(() => expect(screen.getByText(/已选择模型文件/)).toBeInTheDocument());
@@ -115,6 +115,48 @@ describe('UploadPage 数据上传页', () => {
     expect(arg.content.length).toBeGreaterThan(0);
 
     await waitFor(() => expect(screen.getByText(/模型已加载/)).toBeInTheDocument());
+  });
+
+  it('同时选择 .onnx 与配套 .json 时，按 files 数组提交给后端', async () => {
+    addModel.mockResolvedValue({ ok: true, model: { id: 12, name: 'LSTM 样例', filename: 'lstm.onnx', kind: 'onnx', format: 'wpd-onnx-v1', meta: { label: 'LSTM 日径流预报（ONNX · LSTM · 窗口 7 天 · 1 个变量）' } } });
+    renderPage();
+    const onnx = new File([new Uint8Array([8, 7, 18, 3])], 'lstm.onnx', { type: 'application/octet-stream' });
+    const cfg = new File([JSON.stringify({ format: 'wpd-onnx-v1', window: 7, variables: [{ name: 'inflow', source: 'inflow', normalize: { method: 'none' } }], input: { name: 'input' }, output: { name: 'output', normalize: { method: 'none' }, unit: 'm3/s' } })], 'lstm.onnx.json', { type: 'application/json' });
+    const input = document.querySelector('input[type="file"][accept*=".onnx"]');
+    fireEvent.change(input, { target: { files: [onnx, cfg] } });
+
+    await waitFor(() => expect(screen.getByText(/已选择 2 个文件/)).toBeInTheDocument());
+    fireEvent.click(screen.getByText('加载模型'));
+
+    await waitFor(() => expect(addModel).toHaveBeenCalled());
+    const arg = addModel.mock.calls[0][0];
+    expect(Array.isArray(arg.files)).toBe(true);
+    expect(arg.files.map((f) => f.filename)).toEqual(['lstm.onnx', 'lstm.onnx.json']);
+    expect(arg.files[0].encoding).toBe('base64');
+    await waitFor(() => expect(screen.getByText(/模型已加载/)).toBeInTheDocument());
+  });
+
+  it('只选 .onnx 不选配置时，点加载模型直接提示缺少配套配置，不调接口', async () => {
+    renderPage();
+    const onnx = new File([new Uint8Array([1, 2, 3])], 'lstm.onnx');
+    const input = document.querySelector('input[type="file"][accept*=".onnx"]');
+    fireEvent.change(input, { target: { files: [onnx] } });
+    await waitFor(() => expect(screen.getByText(/已选择模型文件/)).toBeInTheDocument());
+    fireEvent.click(screen.getByText('加载模型'));
+    await waitFor(() => expect(screen.getByText(/缺少模型配套配置/)).toBeInTheDocument());
+    expect(addModel).not.toHaveBeenCalled();
+  });
+
+  it('ONNX 预检失败时把后端原因显示为加载失败', async () => {
+    addModel.mockRejectedValue(new Error('模型不兼容：输入张量必须是三维'));
+    renderPage();
+    const onnx = new File([new Uint8Array([1, 2, 3])], 'bad.onnx');
+    const cfg = new File(['{"format":"wpd-onnx-v1"}'], 'bad.onnx.json', { type: 'application/json' });
+    const input = document.querySelector('input[type="file"][accept*=".onnx"]');
+    fireEvent.change(input, { target: { files: [onnx, cfg] } });
+    await waitFor(() => expect(screen.getByText(/已选择 2 个文件/)).toBeInTheDocument());
+    fireEvent.click(screen.getByText('加载模型'));
+    await waitFor(() => expect(screen.getByText(/加载失败：模型不兼容/)).toBeInTheDocument());
   });
 
   it('演示模式 ?demo=dup 会自动弹出重复提醒', async () => {

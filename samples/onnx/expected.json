@@ -1,0 +1,1077 @@
+{
+  "csv": "sample-inflow.csv",
+  "horizon": 3,
+  "days": 31,
+  "note": "由 scripts/onnx-reference.py 生成；软件结果应逐点满足 |delta| <= 1e-4 * max(1, |ref|)",
+  "models": {
+    "rnn": {
+      "format": "wpd-onnx-v1",
+      "architecture": "RNN",
+      "window": 7,
+      "variables": [
+        "inflow"
+      ],
+      "series": [
+        {
+          "date": "2026-01-30",
+          "actual": 70.4551,
+          "predicted": 63.866269
+        },
+        {
+          "date": "2026-01-31",
+          "actual": 76.591,
+          "predicted": 76.618505
+        },
+        {
+          "date": "2026-02-01",
+          "actual": 82.7005,
+          "predicted": 78.001178
+        },
+        {
+          "date": "2026-02-02",
+          "actual": 74.7052,
+          "predicted": 75.963398
+        },
+        {
+          "date": "2026-02-03",
+          "actual": 70.235,
+          "predicted": 71.40682
+        },
+        {
+          "date": "2026-02-04",
+          "actual": 68.0254,
+          "predicted": 68.033968
+        },
+        {
+          "date": "2026-02-05",
+          "actual": 82.9866,
+          "predicted": 76.028904
+        },
+        {
+          "date": "2026-02-06",
+          "actual": 92.604,
+          "predicted": 93.261946
+        },
+        {
+          "date": "2026-02-07",
+          "actual": 98.5407,
+          "predicted": 101.573288
+        },
+        {
+          "date": "2026-02-08",
+          "actual": 95.9045,
+          "predicted": 92.216576
+        },
+        {
+          "date": "2026-02-09",
+          "actual": 84.3922,
+          "predicted": 84.393711
+        },
+        {
+          "date": "2026-02-10",
+          "actual": 71.163,
+          "predicted": 75.983676
+        },
+        {
+          "date": "2026-02-11",
+          "actual": 65.3604,
+          "predicted": 68.373356
+        },
+        {
+          "date": "2026-02-12",
+          "actual": 69.4249,
+          "predicted": 65.492897
+        },
+        {
+          "date": "2026-02-13",
+          "actual": 81.6834,
+          "predicted": 77.769062
+        },
+        {
+          "date": "2026-02-14",
+          "actual": 80.0502,
+          "predicted": 88.944185
+        },
+        {
+          "date": "2026-02-15",
+          "actual": 71.0643,
+          "predicted": 78.535412
+        },
+        {
+          "date": "2026-02-16",
+          "actual": 59.2976,
+          "predicted": 56.92032
+        },
+        {
+          "date": "2026-02-17",
+          "actual": 38.6956,
+          "predicted": 45.771176
+        },
+        {
+          "date": "2026-02-18",
+          "actual": 43.3852,
+          "predicted": 40.664087
+        },
+        {
+          "date": "2026-02-19",
+          "actual": 50.9421,
+          "predicted": 48.867783
+        },
+        {
+          "date": "2026-02-20",
+          "actual": 56.6998,
+          "predicted": 61.452066
+        },
+        {
+          "date": "2026-02-21",
+          "actual": 59.5716,
+          "predicted": 62.689531
+        },
+        {
+          "date": "2026-02-22",
+          "actual": 52.0491,
+          "predicted": 53.720111
+        },
+        {
+          "date": "2026-02-23",
+          "actual": 47.1597,
+          "predicted": 43.127533
+        },
+        {
+          "date": "2026-02-24",
+          "actual": 37.432,
+          "predicted": 45.189344
+        },
+        {
+          "date": "2026-02-25",
+          "actual": 41.9451,
+          "predicted": 43.002913
+        },
+        {
+          "date": "2026-02-26",
+          "actual": 54.4493,
+          "predicted": 48.741199
+        },
+        {
+          "date": "2026-02-27",
+          "actual": 72.1134,
+          "predicted": 63.491418
+        },
+        {
+          "date": "2026-02-28",
+          "actual": 85.3292,
+          "predicted": 79.327862
+        },
+        {
+          "date": "2026-03-01",
+          "actual": 81.7075,
+          "predicted": 87.772096
+        }
+      ],
+      "future": [
+        76.559955,
+        67.421478,
+        68.061322
+      ],
+      "metrics": {
+        "mae": 3.9732,
+        "rmse": 4.7448,
+        "mape": 6.32,
+        "accuracy": 93.68,
+        "n": 31
+      },
+      "note": null
+    },
+    "lstm": {
+      "format": "wpd-onnx-v1",
+      "architecture": "LSTM",
+      "window": 7,
+      "variables": [
+        "inflow"
+      ],
+      "series": [
+        {
+          "date": "2026-01-30",
+          "actual": 70.4551,
+          "predicted": 64.290932
+        },
+        {
+          "date": "2026-01-31",
+          "actual": 76.591,
+          "predicted": 76.581139
+        },
+        {
+          "date": "2026-02-01",
+          "actual": 82.7005,
+          "predicted": 74.247186
+        },
+        {
+          "date": "2026-02-02",
+          "actual": 74.7052,
+          "predicted": 77.318359
+        },
+        {
+          "date": "2026-02-03",
+          "actual": 70.235,
+          "predicted": 70.608972
+        },
+        {
+          "date": "2026-02-04",
+          "actual": 68.0254,
+          "predicted": 67.243594
+        },
+        {
+          "date": "2026-02-05",
+          "actual": 82.9866,
+          "predicted": 74.700261
+        },
+        {
+          "date": "2026-02-06",
+          "actual": 92.604,
+          "predicted": 96.019035
+        },
+        {
+          "date": "2026-02-07",
+          "actual": 98.5407,
+          "predicted": 100.404396
+        },
+        {
+          "date": "2026-02-08",
+          "actual": 95.9045,
+          "predicted": 92.548819
+        },
+        {
+          "date": "2026-02-09",
+          "actual": 84.3922,
+          "predicted": 84.666487
+        },
+        {
+          "date": "2026-02-10",
+          "actual": 71.163,
+          "predicted": 76.065058
+        },
+        {
+          "date": "2026-02-11",
+          "actual": 65.3604,
+          "predicted": 65.962792
+        },
+        {
+          "date": "2026-02-12",
+          "actual": 69.4249,
+          "predicted": 64.774706
+        },
+        {
+          "date": "2026-02-13",
+          "actual": 81.6834,
+          "predicted": 76.849998
+        },
+        {
+          "date": "2026-02-14",
+          "actual": 80.0502,
+          "predicted": 89.751202
+        },
+        {
+          "date": "2026-02-15",
+          "actual": 71.0643,
+          "predicted": 75.892668
+        },
+        {
+          "date": "2026-02-16",
+          "actual": 59.2976,
+          "predicted": 55.263935
+        },
+        {
+          "date": "2026-02-17",
+          "actual": 38.6956,
+          "predicted": 47.807368
+        },
+        {
+          "date": "2026-02-18",
+          "actual": 43.3852,
+          "predicted": 39.324846
+        },
+        {
+          "date": "2026-02-19",
+          "actual": 50.9421,
+          "predicted": 47.375254
+        },
+        {
+          "date": "2026-02-20",
+          "actual": 56.6998,
+          "predicted": 63.072591
+        },
+        {
+          "date": "2026-02-21",
+          "actual": 59.5716,
+          "predicted": 61.036229
+        },
+        {
+          "date": "2026-02-22",
+          "actual": 52.0491,
+          "predicted": 51.645751
+        },
+        {
+          "date": "2026-02-23",
+          "actual": 47.1597,
+          "predicted": 42.872174
+        },
+        {
+          "date": "2026-02-24",
+          "actual": 37.432,
+          "predicted": 43.21031
+        },
+        {
+          "date": "2026-02-25",
+          "actual": 41.9451,
+          "predicted": 40.380792
+        },
+        {
+          "date": "2026-02-26",
+          "actual": 54.4493,
+          "predicted": 47.945761
+        },
+        {
+          "date": "2026-02-27",
+          "actual": 72.1134,
+          "predicted": 64.625612
+        },
+        {
+          "date": "2026-02-28",
+          "actual": 85.3292,
+          "predicted": 79.245553
+        },
+        {
+          "date": "2026-03-01",
+          "actual": 81.7075,
+          "predicted": 85.473783
+        }
+      ],
+      "future": [
+        74.60911,
+        64.074067,
+        61.381946
+      ],
+      "metrics": {
+        "mae": 4.1804,
+        "rmse": 4.9973,
+        "mape": 6.66,
+        "accuracy": 93.34,
+        "n": 31
+      },
+      "note": null
+    },
+    "gru": {
+      "format": "wpd-onnx-v1",
+      "architecture": "GRU",
+      "window": 7,
+      "variables": [
+        "inflow"
+      ],
+      "series": [
+        {
+          "date": "2026-01-30",
+          "actual": 70.4551,
+          "predicted": 66.727441
+        },
+        {
+          "date": "2026-01-31",
+          "actual": 76.591,
+          "predicted": 81.076358
+        },
+        {
+          "date": "2026-02-01",
+          "actual": 82.7005,
+          "predicted": 77.990691
+        },
+        {
+          "date": "2026-02-02",
+          "actual": 74.7052,
+          "predicted": 79.576449
+        },
+        {
+          "date": "2026-02-03",
+          "actual": 70.235,
+          "predicted": 69.952847
+        },
+        {
+          "date": "2026-02-04",
+          "actual": 68.0254,
+          "predicted": 69.666373
+        },
+        {
+          "date": "2026-02-05",
+          "actual": 82.9866,
+          "predicted": 76.187445
+        },
+        {
+          "date": "2026-02-06",
+          "actual": 92.604,
+          "predicted": 97.39953
+        },
+        {
+          "date": "2026-02-07",
+          "actual": 98.5407,
+          "predicted": 99.242174
+        },
+        {
+          "date": "2026-02-08",
+          "actual": 95.9045,
+          "predicted": 93.072698
+        },
+        {
+          "date": "2026-02-09",
+          "actual": 84.3922,
+          "predicted": 85.896831
+        },
+        {
+          "date": "2026-02-10",
+          "actual": 71.163,
+          "predicted": 76.885665
+        },
+        {
+          "date": "2026-02-11",
+          "actual": 65.3604,
+          "predicted": 67.898755
+        },
+        {
+          "date": "2026-02-12",
+          "actual": 69.4249,
+          "predicted": 69.105247
+        },
+        {
+          "date": "2026-02-13",
+          "actual": 81.6834,
+          "predicted": 79.335087
+        },
+        {
+          "date": "2026-02-14",
+          "actual": 80.0502,
+          "predicted": 89.079709
+        },
+        {
+          "date": "2026-02-15",
+          "actual": 71.0643,
+          "predicted": 75.216155
+        },
+        {
+          "date": "2026-02-16",
+          "actual": 59.2976,
+          "predicted": 55.982409
+        },
+        {
+          "date": "2026-02-17",
+          "actual": 38.6956,
+          "predicted": 49.950612
+        },
+        {
+          "date": "2026-02-18",
+          "actual": 43.3852,
+          "predicted": 39.109066
+        },
+        {
+          "date": "2026-02-19",
+          "actual": 50.9421,
+          "predicted": 54.231705
+        },
+        {
+          "date": "2026-02-20",
+          "actual": 56.6998,
+          "predicted": 64.777311
+        },
+        {
+          "date": "2026-02-21",
+          "actual": 59.5716,
+          "predicted": 60.761049
+        },
+        {
+          "date": "2026-02-22",
+          "actual": 52.0491,
+          "predicted": 52.96428
+        },
+        {
+          "date": "2026-02-23",
+          "actual": 47.1597,
+          "predicted": 45.521691
+        },
+        {
+          "date": "2026-02-24",
+          "actual": 37.432,
+          "predicted": 47.521449
+        },
+        {
+          "date": "2026-02-25",
+          "actual": 41.9451,
+          "predicted": 43.234583
+        },
+        {
+          "date": "2026-02-26",
+          "actual": 54.4493,
+          "predicted": 53.61467
+        },
+        {
+          "date": "2026-02-27",
+          "actual": 72.1134,
+          "predicted": 69.380607
+        },
+        {
+          "date": "2026-02-28",
+          "actual": 85.3292,
+          "predicted": 83.942705
+        },
+        {
+          "date": "2026-03-01",
+          "actual": 81.7075,
+          "predicted": 88.808398
+        }
+      ],
+      "future": [
+        74.955176,
+        65.901073,
+        66.193641
+      ],
+      "metrics": {
+        "mae": 3.8016,
+        "rmse": 4.7763,
+        "mape": 6.31,
+        "accuracy": 93.69,
+        "n": 31
+      },
+      "note": null
+    },
+    "transformer": {
+      "format": "wpd-onnx-v1",
+      "architecture": "Transformer",
+      "window": 7,
+      "variables": [
+        "inflow"
+      ],
+      "series": [
+        {
+          "date": "2026-01-30",
+          "actual": 70.4551,
+          "predicted": 66.697087
+        },
+        {
+          "date": "2026-01-31",
+          "actual": 76.591,
+          "predicted": 77.846261
+        },
+        {
+          "date": "2026-02-01",
+          "actual": 82.7005,
+          "predicted": 73.088362
+        },
+        {
+          "date": "2026-02-02",
+          "actual": 74.7052,
+          "predicted": 79.84358
+        },
+        {
+          "date": "2026-02-03",
+          "actual": 70.235,
+          "predicted": 69.51575
+        },
+        {
+          "date": "2026-02-04",
+          "actual": 68.0254,
+          "predicted": 67.419601
+        },
+        {
+          "date": "2026-02-05",
+          "actual": 82.9866,
+          "predicted": 71.959966
+        },
+        {
+          "date": "2026-02-06",
+          "actual": 92.604,
+          "predicted": 98.205832
+        },
+        {
+          "date": "2026-02-07",
+          "actual": 98.5407,
+          "predicted": 96.581621
+        },
+        {
+          "date": "2026-02-08",
+          "actual": 95.9045,
+          "predicted": 94.890475
+        },
+        {
+          "date": "2026-02-09",
+          "actual": 84.3922,
+          "predicted": 86.088901
+        },
+        {
+          "date": "2026-02-10",
+          "actual": 71.163,
+          "predicted": 74.409414
+        },
+        {
+          "date": "2026-02-11",
+          "actual": 65.3604,
+          "predicted": 68.96048
+        },
+        {
+          "date": "2026-02-12",
+          "actual": 69.4249,
+          "predicted": 67.587804
+        },
+        {
+          "date": "2026-02-13",
+          "actual": 81.6834,
+          "predicted": 77.05858
+        },
+        {
+          "date": "2026-02-14",
+          "actual": 80.0502,
+          "predicted": 88.454166
+        },
+        {
+          "date": "2026-02-15",
+          "actual": 71.0643,
+          "predicted": 74.775079
+        },
+        {
+          "date": "2026-02-16",
+          "actual": 59.2976,
+          "predicted": 52.397286
+        },
+        {
+          "date": "2026-02-17",
+          "actual": 38.6956,
+          "predicted": 48.219952
+        },
+        {
+          "date": "2026-02-18",
+          "actual": 43.3852,
+          "predicted": 44.967681
+        },
+        {
+          "date": "2026-02-19",
+          "actual": 50.9421,
+          "predicted": 55.349456
+        },
+        {
+          "date": "2026-02-20",
+          "actual": 56.6998,
+          "predicted": 62.870361
+        },
+        {
+          "date": "2026-02-21",
+          "actual": 59.5716,
+          "predicted": 61.172431
+        },
+        {
+          "date": "2026-02-22",
+          "actual": 52.0491,
+          "predicted": 57.868225
+        },
+        {
+          "date": "2026-02-23",
+          "actual": 47.1597,
+          "predicted": 39.371259
+        },
+        {
+          "date": "2026-02-24",
+          "actual": 37.432,
+          "predicted": 49.461391
+        },
+        {
+          "date": "2026-02-25",
+          "actual": 41.9451,
+          "predicted": 40.148281
+        },
+        {
+          "date": "2026-02-26",
+          "actual": 54.4493,
+          "predicted": 50.850032
+        },
+        {
+          "date": "2026-02-27",
+          "actual": 72.1134,
+          "predicted": 69.704768
+        },
+        {
+          "date": "2026-02-28",
+          "actual": 85.3292,
+          "predicted": 78.594008
+        },
+        {
+          "date": "2026-03-01",
+          "actual": 81.7075,
+          "predicted": 90.673372
+        }
+      ],
+      "future": [
+        74.210056,
+        69.968702,
+        72.243016
+      ],
+      "metrics": {
+        "mae": 4.7464,
+        "rmse": 5.7266,
+        "mape": 7.77,
+        "accuracy": 92.23,
+        "n": 31
+      },
+      "note": null
+    },
+    "lstm-alt": {
+      "format": "wpd-onnx-v1",
+      "architecture": "LSTM",
+      "window": 7,
+      "variables": [
+        "inflow"
+      ],
+      "series": [
+        {
+          "date": "2026-01-30",
+          "actual": 70.4551,
+          "predicted": 55.883483
+        },
+        {
+          "date": "2026-01-31",
+          "actual": 76.591,
+          "predicted": 76.862662
+        },
+        {
+          "date": "2026-02-01",
+          "actual": 82.7005,
+          "predicted": 79.25017
+        },
+        {
+          "date": "2026-02-02",
+          "actual": 74.7052,
+          "predicted": 82.946091
+        },
+        {
+          "date": "2026-02-03",
+          "actual": 70.235,
+          "predicted": 69.913486
+        },
+        {
+          "date": "2026-02-04",
+          "actual": 68.0254,
+          "predicted": 68.382903
+        },
+        {
+          "date": "2026-02-05",
+          "actual": 82.9866,
+          "predicted": 68.130781
+        },
+        {
+          "date": "2026-02-06",
+          "actual": 92.604,
+          "predicted": 87.939957
+        },
+        {
+          "date": "2026-02-07",
+          "actual": 98.5407,
+          "predicted": 94.12298
+        },
+        {
+          "date": "2026-02-08",
+          "actual": 95.9045,
+          "predicted": 95.309966
+        },
+        {
+          "date": "2026-02-09",
+          "actual": 84.3922,
+          "predicted": 89.348238
+        },
+        {
+          "date": "2026-02-10",
+          "actual": 71.163,
+          "predicted": 76.167329
+        },
+        {
+          "date": "2026-02-11",
+          "actual": 65.3604,
+          "predicted": 65.793955
+        },
+        {
+          "date": "2026-02-12",
+          "actual": 69.4249,
+          "predicted": 64.978157
+        },
+        {
+          "date": "2026-02-13",
+          "actual": 81.6834,
+          "predicted": 72.572877
+        },
+        {
+          "date": "2026-02-14",
+          "actual": 80.0502,
+          "predicted": 86.609448
+        },
+        {
+          "date": "2026-02-15",
+          "actual": 71.0643,
+          "predicted": 79.17212
+        },
+        {
+          "date": "2026-02-16",
+          "actual": 59.2976,
+          "predicted": 67.127938
+        },
+        {
+          "date": "2026-02-17",
+          "actual": 38.6956,
+          "predicted": 57.276025
+        },
+        {
+          "date": "2026-02-18",
+          "actual": 43.3852,
+          "predicted": 41.800334
+        },
+        {
+          "date": "2026-02-19",
+          "actual": 50.9421,
+          "predicted": 48.174632
+        },
+        {
+          "date": "2026-02-20",
+          "actual": 56.6998,
+          "predicted": 55.26979
+        },
+        {
+          "date": "2026-02-21",
+          "actual": 59.5716,
+          "predicted": 60.304731
+        },
+        {
+          "date": "2026-02-22",
+          "actual": 52.0491,
+          "predicted": 61.77103
+        },
+        {
+          "date": "2026-02-23",
+          "actual": 47.1597,
+          "predicted": 51.997579
+        },
+        {
+          "date": "2026-02-24",
+          "actual": 37.432,
+          "predicted": 49.456435
+        },
+        {
+          "date": "2026-02-25",
+          "actual": 41.9451,
+          "predicted": 42.296506
+        },
+        {
+          "date": "2026-02-26",
+          "actual": 54.4493,
+          "predicted": 47.112653
+        },
+        {
+          "date": "2026-02-27",
+          "actual": 72.1134,
+          "predicted": 59.251497
+        },
+        {
+          "date": "2026-02-28",
+          "actual": 85.3292,
+          "predicted": 78.411975
+        },
+        {
+          "date": "2026-03-01",
+          "actual": 81.7075,
+          "predicted": 89.11902
+        }
+      ],
+      "future": [
+        78.247322,
+        74.600331,
+        72.421704
+      ],
+      "metrics": {
+        "mae": 5.9598,
+        "rmse": 7.6624,
+        "mape": 9.69,
+        "accuracy": 90.31,
+        "n": 31
+      },
+      "note": null
+    },
+    "gru-2var-w8": {
+      "format": "wpd-onnx-v1",
+      "architecture": "GRU",
+      "window": 8,
+      "variables": [
+        "level",
+        "inflow"
+      ],
+      "series": [
+        {
+          "date": "2026-01-30",
+          "actual": 70.4551,
+          "predicted": 52.334793
+        },
+        {
+          "date": "2026-01-31",
+          "actual": 76.591,
+          "predicted": 72.472046
+        },
+        {
+          "date": "2026-02-01",
+          "actual": 82.7005,
+          "predicted": 70.930351
+        },
+        {
+          "date": "2026-02-02",
+          "actual": 74.7052,
+          "predicted": 66.981613
+        },
+        {
+          "date": "2026-02-03",
+          "actual": 70.235,
+          "predicted": 63.629036
+        },
+        {
+          "date": "2026-02-04",
+          "actual": 68.0254,
+          "predicted": 68.650208
+        },
+        {
+          "date": "2026-02-05",
+          "actual": 82.9866,
+          "predicted": 75.674347
+        },
+        {
+          "date": "2026-02-06",
+          "actual": 92.604,
+          "predicted": 95.119965
+        },
+        {
+          "date": "2026-02-07",
+          "actual": 98.5407,
+          "predicted": 92.391312
+        },
+        {
+          "date": "2026-02-08",
+          "actual": 95.9045,
+          "predicted": 95.71138
+        },
+        {
+          "date": "2026-02-09",
+          "actual": 84.3922,
+          "predicted": 87.65744
+        },
+        {
+          "date": "2026-02-10",
+          "actual": 71.163,
+          "predicted": 74.682007
+        },
+        {
+          "date": "2026-02-11",
+          "actual": 65.3604,
+          "predicted": 59.06456
+        },
+        {
+          "date": "2026-02-12",
+          "actual": 69.4249,
+          "predicted": 63.267292
+        },
+        {
+          "date": "2026-02-13",
+          "actual": 81.6834,
+          "predicted": 71.919556
+        },
+        {
+          "date": "2026-02-14",
+          "actual": 80.0502,
+          "predicted": 78.842865
+        },
+        {
+          "date": "2026-02-15",
+          "actual": 71.0643,
+          "predicted": 78.701889
+        },
+        {
+          "date": "2026-02-16",
+          "actual": 59.2976,
+          "predicted": 65.393234
+        },
+        {
+          "date": "2026-02-17",
+          "actual": 38.6956,
+          "predicted": 59.873631
+        },
+        {
+          "date": "2026-02-18",
+          "actual": 43.3852,
+          "predicted": 48.538864
+        },
+        {
+          "date": "2026-02-19",
+          "actual": 50.9421,
+          "predicted": 61.298931
+        },
+        {
+          "date": "2026-02-20",
+          "actual": 56.6998,
+          "predicted": 71.195976
+        },
+        {
+          "date": "2026-02-21",
+          "actual": 59.5716,
+          "predicted": 63.633904
+        },
+        {
+          "date": "2026-02-22",
+          "actual": 52.0491,
+          "predicted": 56.789627
+        },
+        {
+          "date": "2026-02-23",
+          "actual": 47.1597,
+          "predicted": 53.373055
+        },
+        {
+          "date": "2026-02-24",
+          "actual": 37.432,
+          "predicted": 44.602005
+        },
+        {
+          "date": "2026-02-25",
+          "actual": 41.9451,
+          "predicted": 37.741695
+        },
+        {
+          "date": "2026-02-26",
+          "actual": 54.4493,
+          "predicted": 47.934937
+        },
+        {
+          "date": "2026-02-27",
+          "actual": 72.1134,
+          "predicted": 52.66433
+        },
+        {
+          "date": "2026-02-28",
+          "actual": 85.3292,
+          "predicted": 75.971931
+        },
+        {
+          "date": "2026-03-01",
+          "actual": 81.7075,
+          "predicted": 84.590912
+        }
+      ],
+      "future": [],
+      "metrics": {
+        "mae": 7.2534,
+        "rmse": 8.8605,
+        "mape": 11.93,
+        "accuracy": 88.07,
+        "n": 31
+      },
+      "note": "模型有 2 个输入变量，不递推未来"
+    }
+  },
+  "probes": {
+    "swappedVariablesMaxAbsDiff": 26.537593,
+    "lstmAltVsLstmMaxAbsDiff": 11.864003000000004
+  }
+}

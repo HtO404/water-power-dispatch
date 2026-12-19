@@ -1,6 +1,6 @@
 appId: com.sgtx.wpd
 productName: 区域小水电发电量预测与优化调度系统
-copyright: 区域小水电发电量预测与优化调度系统 V1.1
+copyright: 区域小水电发电量预测与优化调度系统 V1.2
 
 directories:
   output: release
@@ -15,6 +15,27 @@ files:
   - web/dist/**/*
   - package.json
   - "!**/*.map"
+  # ONNX Runtime 带原生库，不进 asar：见下面 extraResources，只带 win32-x64 的 CPU 运行库
+  - "!node_modules/onnxruntime-node/**"
+  - "!node_modules/onnxruntime-common/**"
+
+# ONNX Runtime（onnxruntime-node@1.31.1）打包：asar 里不能加载 .node/.dll，
+# 所以放到 resources/onnxruntime-node，由 electron/main.cjs 设 WPD_ORT_DIR 指过去。
+# 只带 win32-x64 需要的 CPU 文件（onnxruntime_binding.node + onnxruntime.dll），
+# 不带 DirectML.dll / dxcompiler.dll / 其它平台，避免安装包无谓变大。
+extraResources:
+  - from: node_modules/onnxruntime-node
+    to: onnxruntime-node
+    filter:
+      - package.json
+      - dist/**/*
+      - lib/**/*
+      - bin/napi-v6/win32/x64/onnxruntime_binding.node
+      - bin/napi-v6/win32/x64/onnxruntime.dll
+  - from: node_modules/onnxruntime-common
+    to: onnxruntime-node/node_modules/onnxruntime-common
+    filter:
+      - "**/*"
 
 asar: true
 compression: normal

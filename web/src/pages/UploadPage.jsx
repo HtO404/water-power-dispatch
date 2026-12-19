@@ -208,17 +208,31 @@ export default function UploadPage() {
     });
   }
 
-  /** 选中磁盘上的模型文件（只读取，不登记）*/
-  async function onPickModel(file) {
-    if (!file) return;
-    if (file.size > 32 * 1024 * 1024) {
-      setMsg('这个文件超过 32 MB，不像模型描述文件，请确认选对了');
-      return;
-    }
+  /**
+   * 选中磁盘上的模型文件（只读取，不登记）。
+   * 支持一次选多个：.onnx + 配套的 .json 配置要一起选；老的单 .json 模型照旧。
+   */
+  async function onPickModel(fileOrList) {
+    const files = Array.isArray(fileOrList) ? fileOrList : (fileOrList ? [fileOrList] : []);
+    if (!files.length) return;
+    const list = [];
     try {
-      const content = await readAsBase64(file);
-      setPicked({ name: file.name, content, size: file.size });
-      setMsg('已选择模型文件：' + file.name + '，点「加载模型」解析并登记');
+      for (const file of files) {
+        const isOnnx = /\.onnx$/i.test(file.name);
+        const limit = isOnnx ? 64 * 1024 * 1024 : 32 * 1024 * 1024;
+        if (file.size > limit) {
+          setMsg((isOnnx ? 'ONNX 模型文件' : '这个文件') + '超过 ' + (limit / 1024 / 1024) + ' MB，请确认选对了');
+          return;
+        }
+        const content = await readAsBase64(file);
+        list.push({ name: file.name, content, size: file.size });
+      }
+      setPicked(list);
+      if (list.length === 1) {
+        setMsg('已选择模型文件：' + list[0].name + '，点「加载模型」解析并登记');
+      } else {
+        setMsg('已选择 ' + list.length + ' 个文件：' + list.map((f) => f.name).join('、') + '，点「加载模型」解析并登记');
+      }
     } catch (e) {
       setMsg('读取文件失败：' + e.message);
     }
@@ -230,14 +244,29 @@ export default function UploadPage() {
    * 失败 = 直接把后端给的原因显示出来（缺哪个字段、格式哪里不对）。
    */
   async function loadModel() {
-    if (!picked) {
-      setMsg('请先点「选择模型文件」，从磁盘选一个 .json 模型文件');
+    const pickedList = Array.isArray(picked) ? picked : (picked ? [picked] : []);
+    if (!pickedList.length) {
+      setMsg('请先点「选择模型文件」，从磁盘选一个 .json 模型文件，或把 .onnx 和配套的 .json 配置一起选中');
+      return;
+    }
+    const hasOnnx = pickedList.some((f) => /\.onnx$/i.test(f.name));
+    if (!hasOnnx && pickedList.length > 1) {
+      setMsg('一次只能加载一个 .json 模型；如果是 ONNX 模型，请选中 .onnx 文件和它配套的 .json 配置');
+      return;
+    }
+    const onnxPicked = pickedList.find((f) => /\.onnx$/i.test(f.name));
+    if (onnxPicked && !pickedList.some((f) => /\.json$/i.test(f.name))) {
+      setMsg('缺少模型配套配置：请把「' + onnxPicked.name + '」和它的配置 JSON（例如 ' + onnxPicked.name + '.json）一起选中再点「加载模型」');
       return;
     }
     setLoadingModel(true);
     setMsg('');
     try {
-      const r = await api.addModel({ filename: picked.name, content: picked.content, encoding: 'base64' });
+      // ONNX 走 files（.onnx + 配套配置一起）；其它 JSON 模型保持原来的单文件请求体
+      const payload = hasOnnx
+        ? { files: pickedList.map((f) => ({ filename: f.name, content: f.content, encoding: 'base64' })) }
+        : { filename: pickedList[0].name, content: pickedList[0].content, encoding: 'base64' };
+      const r = await api.addModel(payload);
       const list = await api.models();
       setModels(list.models);
       setModelId(String(r.model.id));
@@ -324,15 +353,17 @@ export default function UploadPage() {
                 <option value="">（尚未加载模型）</option>
                 {models.map((m) => (
                   <option key={m.id} value={String(m.id)}>
-                    {m.filename}{m.runnable ? '' : '（旧记录，没有文件内容）'}
+                    {m.filename}{m.format === 'wpd-onnx-v1' ? '（ONNX）' : ''}{m.runnable ? '' : '（旧记录，没有文件内容）'}
                   </option>
                 ))}
               </select>
               <button className="btn ghost small" onClick={() => modelFileRef.current && modelFileRef.current.click()}>选择模型文件</button>
-              <input ref={modelFileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={(e) => onPickModel(e.target.files && e.target.files[0])} />
+              <input ref={modelFileRef} type="file" multiple accept=".json,application/json,.onnx,model/onnx" style={{ display: 'none' }} onChange={(e) => onPickModel(Array.from(e.target.files || []))} />
               <button className="btn small" onClick={loadModel} disabled={loadingModel}>{loadingModel ? '加载中...' : '加载模型'}</button>
               <span className="tiny muted">
-                {picked ? '已选：' + picked.name + '（' + (picked.size / 1024).toFixed(1) + ' KB）' : '支持 XGBoost 导出的 .json，或本软件自有格式 .json'}
+                {Array.isArray(picked) && picked.length
+                  ? '已选：' + picked.map((f) => f.name + '（' + (f.size / 1024).toFixed(1) + ' KB）').join('、')
+                  : (picked ? '已选：' + picked.name : '支持 XGBoost/自有格式 .json；或 .onnx + 配套 .onnx.json（RNN/LSTM/GRU/Transformer）一起选中')}
               </span>
             </div>
           </div>

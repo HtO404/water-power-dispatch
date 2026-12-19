@@ -1,0 +1,378 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\test\\wpd-onnx-model\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "tests/e2e/playwright.config.mjs"
+    ],
+    "configFile": "D:\\test\\wpd-onnx-model\\tests\\e2e\\playwright.config.mjs",
+    "rootDir": "D:/test/wpd-onnx-model/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/test/wpd-onnx-model/tests/tmp/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/test/wpd-onnx-model/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "onnx.spec.mjs"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\test\\wpd-onnx-model\\tests\\tmp\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\test\\wpd-onnx-model\\tests\\e2e",
+        "snapshotDir": "D:\\test\\wpd-onnx-model\\tests\\e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "onnx.spec.mjs"
+        ],
+        "timeout": 240000,
+        "use": {
+          "trace": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\test\\wpd-onnx-model\\tests\\tmp\\e2e-report.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "onnx.spec.mjs",
+      "file": "onnx.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "A1 四个架构：导入后出现在预报下拉，选中并点重新预测，图表/列表/指标都展示且响应 format=wpd-onnx-v1",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "D:\\test\\wpd-onnx-model\\tests\\e2e\\onnx.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1075,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[E2E] 四架构结果：{\"rnn\":{\"architecture\":\"RNN\",\"format\":\"wpd-onnx-v1\",\"modelLabel\":\"RNN 日径流预报（ONNX · RNN · 窗口 7 天 · 1 个变量）\",\"rows\":31,\"apiMaxAbsDiff\":0,\"tableMaxAbsDiff\":0,\"metrics\":{\"mae\":3.9732,\"rmse\":4.7448,\"mape\":6.32,\"accuracy\":93.68,\"n\":31}},\"lstm\":{\"architecture\":\"LSTM\",\"format\":\"wpd-onnx-v1\",\"modelLabel\":\"LSTM 日径流预报（ONNX · LSTM · 窗口 7 天 · 1 个变量）\",\"rows\":31,\"apiMaxAbsDiff\":0,\"tableMaxAbsDiff\":0,\"metrics\":{\"mae\":4.1804,\"rmse\":4.9973,\"mape\":6.66,\"accuracy\":93.34,\"n\":31}},\"gru\":{\"architecture\":\"GRU\",\"format\":\"wpd-onnx-v1\",\"modelLabel\":\"GRU 日径流预报（ONNX · GRU · 窗口 7 天 · 1 个变量）\",\"rows\":31,\"apiMaxAbsDiff\":0,\"tableMaxAbsDiff\":0,\"metrics\":{\"mae\":3.8016,\"rmse\":4.7763,\"mape\":6.31,\"accuracy\":93.69,\"n\":31}},\"transformer\":{\"architecture\":\"Transformer\",\"format\":\"wpd-onnx-v1\",\"modelLabel\":\"Transformer 日径流预报（ONNX · Transformer · 窗口 7 天 · 1 个变量）\",\"rows\":31,\"apiMaxAbsDiff\":0,\"tableMaxAbsDiff\":0,\"metrics\":{\"mae\":4.7464,\"rmse\":5.7266,\"mape\":7.77,\"accuracy\":92.23,\"n\":31}}}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T05:57:23.786Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\test\\wpd-onnx-model\\tests\\e2e\\onnx.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4000c6d915bb20e2cda5-711eae142696076ce450",
+          "file": "onnx.spec.mjs",
+          "line": 56,
+          "column": 1
+        },
+        {
+          "title": "A3/A4 双变量 8 天窗口：按配置顺序 [level, inflow] 计算，匹配 Python；future 为空并提示",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "D:\\test\\wpd-onnx-model\\tests\\e2e\\onnx.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 188,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T05:57:26.979Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\test\\wpd-onnx-model\\tests\\e2e\\onnx.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4000c6d915bb20e2cda5-1a0e85559a9e241f2f5b",
+          "file": "onnx.spec.mjs",
+          "line": 105,
+          "column": 1
+        },
+        {
+          "title": "A6(开发构建) 替换同接口模型 LSTM B：预测匹配 B 的参考值，且与 LSTM A 明显不同",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "D:\\test\\wpd-onnx-model\\tests\\e2e\\onnx.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 201,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T05:57:27.170Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\test\\wpd-onnx-model\\tests\\e2e\\onnx.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4000c6d915bb20e2cda5-7e4d9938c2095e81919d",
+          "file": "onnx.spec.mjs",
+          "line": 125,
+          "column": 1
+        },
+        {
+          "title": "A5 运行时错误：缺输入变量、数据量不足、日期断档都在页面上显示具体原因，且清掉旧指标",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "D:\\test\\wpd-onnx-model\\tests\\e2e\\onnx.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 496,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T05:57:27.373Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\test\\wpd-onnx-model\\tests\\e2e\\onnx.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4000c6d915bb20e2cda5-7f839fd45f4a6a896778",
+          "file": "onnx.spec.mjs",
+          "line": 148,
+          "column": 1
+        },
+        {
+          "title": "A5 导入阶段错误：缺配置/二维输入/双输入/多值输出/不支持的算子，页面显示具体原因",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "D:\\test\\wpd-onnx-model\\tests\\e2e\\onnx.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 687,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T05:57:27.875Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\test\\wpd-onnx-model\\tests\\e2e\\onnx.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4000c6d915bb20e2cda5-9fbc85870a565416c0a7",
+          "file": "onnx.spec.mjs",
+          "line": 172,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-19T05:57:23.389Z",
+    "duration": 5441.849,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

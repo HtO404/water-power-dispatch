@@ -18,6 +18,14 @@ const fs = require('node:fs');
 // 固定应用名，避免 userData 目录名带中文
 app.setName('WPD');
 
+// 自动化端到端测试（Playwright）用：把整个 Electron 用户目录（数据库、localStorage）指到临时目录，
+// 既不会碰用户的真实数据，临时目录不同也让单实例锁互不干扰。正常启动不设这个变量，行为不变。
+if (process.env.WPD_E2E_USER_DATA) {
+  const e2eUserData = path.resolve(process.env.WPD_E2E_USER_DATA);
+  fs.mkdirSync(e2eUserData, { recursive: true });
+  app.setPath('userData', e2eUserData);
+}
+
 // 数据库与运行期文件放用户目录，避免安装到 Program Files 后无写权限
 const dataDir = path.join(app.getPath('userData'), 'data');
 fs.mkdirSync(dataDir, { recursive: true });
@@ -25,6 +33,11 @@ process.env.WPD_DATA_DIR = dataDir;
 
 // 前端产物在 asar 内的位置：app.asar/web/dist
 process.env.WPD_WEB_DIST = path.join(__dirname, '..', 'web', 'dist');
+
+// 打包后 onnxruntime-node 放在 resources/onnxruntime-node（见 config/electron-builder.yml 的 extraResources）；
+// 开发时没有这个目录，server 里的加载器会退回 node_modules 解析。
+const bundledOrt = process.resourcesPath ? path.join(process.resourcesPath, 'onnxruntime-node') : '';
+if (!process.env.WPD_ORT_DIR && bundledOrt && fs.existsSync(bundledOrt)) process.env.WPD_ORT_DIR = bundledOrt;
 
 let httpServer = null;
 let mainWindow = null;
@@ -51,7 +64,7 @@ function createWindow(port) {
     height: 820,
     minWidth: 1150,
     minHeight: 700,
-    title: '区域小水电发电量预测与优化调度系统 V1.1',
+    title: '区域小水电发电量预测与优化调度系统 V1.2',
     autoHideMenuBar: true,
     backgroundColor: '#1b4b65',
     show: false,

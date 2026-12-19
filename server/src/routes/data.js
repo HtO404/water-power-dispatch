@@ -13,9 +13,13 @@
  * ============================================================================
  */
 import { Router } from 'express';
-import { db, addDays, zvCurve, nhqCurve, zqCurve } from '../db.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { db, addDays, zvCurve, nhqCurve, zqCurve, MODELS_DIR } from '../db.js';
 import { validateRecords } from '../services/forecast.js';
 import { parseModelFile } from '../services/modeling.js';
+import { parseOnnxConfig, preflightOnnx, describeOnnxModel, MAX_ONNX_BYTES, ONNX_FORMAT } from '../services/onnx-model.js';
 
 const router = Router();
 
@@ -214,56 +218,167 @@ function safeJson(s) {
  * 所以加载完就能在「径流预报服务」的下拉框里选到它并真的参与计算。
  * 解析失败一律 400，并把具体原因放在 error 里（前端直接显示）。
  */
-router.post('/models', (req, res) => {
-  const filename = String(req.body?.filename || '').trim();
-  if (!filename) return res.status(400).json({ ok: false, error: '没有收到文件名' });
+/** 把前端传来的单个文件（base64 或纯文本）还原成字节 */
+function decodeUploadFile(f) {
+  const filename = String((f && f.filename) || '').trim();
+  if (!filename) return { ok: false, error: '有文件缺少文件名' };
+  const raw = f && f.content;
+  if (typeof raw !== 'string' || !raw) return { ok: false, error: '没有收到文件「' + filename + '」的内容，请重新选择' };
+  const encoding = String(f.encoding || 'base64');
+  const buf = encoding === 'base64' ? Buffer.from(raw, 'base64') : Buffer.from(raw, 'utf8');
+  if (!buf.length) return { ok: false, error: '文件「' + filename + '」内容为空，请确认选对了文件' };
+  return { ok: true, filename, buf };
+}
 
-  const rawContent = req.body?.content;
-  if (typeof rawContent !== 'string' || !rawContent) {
-    return res.status(400).json({ ok: false, error: '没有收到模型文件内容，请重新选择文件' });
+/**
+ * 加载 ONNX 模型：请求体 files 里放 .onnx + 配套的 .onnx.json。
+ * 流程：解码 → 校验配置 → 导入预检（建 session、核对张量、试跑）→ 存二进制到数据目录 → 登记数据库。
+ * 任一步失败都是 400 + 具体原因，前端直接显示。
+ */
+async function loadOnnxBundle(req, res, files) {
+  const decoded = [];
+  for (const f of files) {
+    const d = decodeUploadFile(f);
+    if (!d.ok) return res.status(400).json({ ok: false, error: d.error });
+    decoded.push(d);
+  }
+  const onnxFiles = decoded.filter((f) => /\.onnx$/i.test(f.filename));
+  if (!onnxFiles.length) {
+    return res.status(400).json({ ok: false, error: '没有选中 .onnx 模型文件：请把模型文件和它配套的 .onnx.json 配置一起选中' });
+  }
+  if (onnxFiles.length > 1) {
+    return res.status(400).json({ ok: false, error: '一次只能加载一个 ONNX 模型（当前选中 ' + onnxFiles.length + ' 个 .onnx：' + onnxFiles.map((f) => f.filename).join('、') + '）。请逐个导入。' });
+  }
+  const onnx = onnxFiles[0];
+  const jsons = decoded.filter((f) => f !== onnx && /\.json$/i.test(f.filename));
+  const others = decoded.filter((f) => f !== onnx && !/\.json$/i.test(f.filename));
+  if (!jsons.length) {
+    return res.status(400).json({ ok: false, error: '缺少模型配套配置：请把「' + onnx.filename + '」和它的配置 JSON（例如 ' + onnx.filename + '.json）一起选中再点「加载模型」' });
+  }
+  if (jsons.length > 1) {
+    return res.status(400).json({ ok: false, error: '一次只能带一份 ONNX 配套配置（当前选中 ' + jsons.length + ' 个 .json：' + jsons.map((f) => f.filename).join('、') + '）' });
+  }
+  if (others.length) {
+    return res.status(400).json({ ok: false, error: '无法识别的文件：' + others.map((f) => f.filename).join('、') + '。ONNX 模型只能配 .onnx 文件和一份 .json 配置。' });
+  }
+  if (onnx.buf.length > MAX_ONNX_BYTES) {
+    return res.status(400).json({ ok: false, error: '模型文件过大（' + (onnx.buf.length / 1024 / 1024).toFixed(1) + ' MB），单个 .onnx 上限 ' + (MAX_ONNX_BYTES / 1024 / 1024) + ' MB' });
+  }
+  const cfgBuf = jsons[0].buf;
+  if (cfgBuf.length > 1024 * 1024) {
+    return res.status(400).json({ ok: false, error: '配置文件过大（' + (cfgBuf.length / 1024).toFixed(0) + ' KB），ONNX 配套配置上限 1 MB' });
+  }
+  const parsedCfg = parseOnnxConfig(cfgBuf.toString('utf8'), jsons[0].filename);
+  if (!parsedCfg.ok) return res.status(400).json({ ok: false, error: parsedCfg.error });
+  const spec = parsedCfg.spec;
+
+  let onnxInfo;
+  try {
+    onnxInfo = await preflightOnnx(spec, onnx.buf);
+  } catch (e) {
+    if (e && e.isOnnxUserError) return res.status(400).json({ ok: false, error: e.message, code: e.code });
+    return res.status(400).json({ ok: false, error: '模型预检失败：' + (e && e.message ? e.message : String(e)) });
   }
 
-  const encoding = String(req.body?.encoding || 'base64');
-  let buf;
-  if (encoding === 'base64') {
-    buf = Buffer.from(rawContent, 'base64');
-  } else {
-    buf = Buffer.from(rawContent, 'utf8');
+  const sha256 = createHash('sha256').update(onnx.buf).digest('hex');
+  fs.mkdirSync(MODELS_DIR, { recursive: true });
+  // 按内容哈希命名：同一文件重复导入不重复占空间；内容换了就是另一个文件，互不覆盖
+  const artifact = sha256 + '.onnx';
+  const dest = path.join(MODELS_DIR, artifact);
+  if (!fs.existsSync(dest)) {
+    const tmp = dest + '.' + process.pid + '.tmp';
+    fs.writeFileSync(tmp, onnx.buf);
+    fs.renameSync(tmp, dest);
   }
-  if (!buf.length) return res.status(400).json({ ok: false, error: '文件内容为空，请确认选对了文件' });
-
-  const parsed = parseModelFile(buf, filename);
-  if (!parsed.ok) return res.status(400).json({ ok: false, error: parsed.error });
-
-  const name = String(req.body?.name || '').trim() || filename.replace(/\.json$/i, '');
+  const meta = Object.assign(describeOnnxModel(spec, onnx.filename), { onnx: onnxInfo });
+  const name = String(req.body?.name || '').trim() || spec.name || onnx.filename.replace(/\.onnx$/i, '');
   const now = new Date().toISOString();
-  const info = db.prepare(
-    'INSERT INTO model_files (user_id,name,filename,kind,format,spec,sha256,size_bytes,model_meta,loaded_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
-  ).run(req.user?.id ?? null, name, filename, parsed.meta.kind, parsed.format, JSON.stringify(parsed.spec), parsed.sha256, buf.length, JSON.stringify(parsed.meta), now, now);
+  const ins = db.prepare(
+    'INSERT INTO model_files (user_id,name,filename,kind,format,spec,sha256,size_bytes,model_meta,loaded_at,created_at,artifact_path) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
+  ).run(req.user?.id ?? null, name, onnx.filename, 'onnx', ONNX_FORMAT, JSON.stringify(spec), sha256, onnx.buf.length, JSON.stringify(meta), now, now, artifact);
 
-  res.json({
+  return res.json({
     ok: true,
     model: {
-      id: Number(info.lastInsertRowid),
+      id: Number(ins.lastInsertRowid),
       name,
-      filename,
-      kind: parsed.meta.kind,
-      format: parsed.format,
-      sha256: parsed.sha256,
-      sizeBytes: buf.length,
-      meta: parsed.meta,
+      filename: onnx.filename,
+      kind: 'onnx',
+      format: ONNX_FORMAT,
+      sha256,
+      sizeBytes: onnx.buf.length,
+      meta,
       loadedAt: now,
       runnable: true
     }
   });
+}
+
+router.post('/models', async (req, res) => {
+  try {
+    if (Array.isArray(req.body?.files)) return await loadOnnxBundle(req, res, req.body.files);
+    const filename = String(req.body?.filename || '').trim();
+    if (!filename) return res.status(400).json({ ok: false, error: '没有收到文件名' });
+    if (/\.onnx$/i.test(filename)) {
+      return res.status(400).json({ ok: false, error: '缺少模型配套配置：请把「' + filename + '」和它的配置 JSON（例如 ' + filename + '.json）一起选中，再点「加载模型」' });
+    }
+
+    const rawContent = req.body?.content;
+    if (typeof rawContent !== 'string' || !rawContent) {
+      return res.status(400).json({ ok: false, error: '没有收到模型文件内容，请重新选择文件' });
+    }
+
+    const encoding = String(req.body?.encoding || 'base64');
+    let buf;
+    if (encoding === 'base64') {
+      buf = Buffer.from(rawContent, 'base64');
+    } else {
+      buf = Buffer.from(rawContent, 'utf8');
+    }
+    if (!buf.length) return res.status(400).json({ ok: false, error: '文件内容为空，请确认选对了文件' });
+
+    const parsed = parseModelFile(buf, filename);
+    if (!parsed.ok) return res.status(400).json({ ok: false, error: parsed.error });
+
+    const name = String(req.body?.name || '').trim() || filename.replace(/\.json$/i, '');
+    const now = new Date().toISOString();
+    const info = db.prepare(
+      'INSERT INTO model_files (user_id,name,filename,kind,format,spec,sha256,size_bytes,model_meta,loaded_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+    ).run(req.user?.id ?? null, name, filename, parsed.meta.kind, parsed.format, JSON.stringify(parsed.spec), parsed.sha256, buf.length, JSON.stringify(parsed.meta), now, now);
+
+    res.json({
+      ok: true,
+      model: {
+        id: Number(info.lastInsertRowid),
+        name,
+        filename,
+        kind: parsed.meta.kind,
+        format: parsed.format,
+        sha256: parsed.sha256,
+        sizeBytes: buf.length,
+        meta: parsed.meta,
+        loadedAt: now,
+        runnable: true
+      }
+    });
+  } catch (e) {
+    return res.status(400).json({ ok: false, error: '模型加载失败：' + (e && e.message ? e.message : String(e)) });
+  }
 });
 
 /** DELETE /api/models/:id  删掉一个加载过的模型（下拉框里同步消失）*/
 router.delete('/models/:id', (req, res) => {
   const id = Number(req.params.id);
-  const row = db.prepare('SELECT id FROM model_files WHERE id=?').get(id);
+  const row = db.prepare('SELECT id,artifact_path FROM model_files WHERE id=?').get(id);
   if (!row) return res.status(404).json({ ok: false, error: '模型不存在' });
   db.prepare('DELETE FROM model_files WHERE id=?').run(id);
+  // ONNX 二进制：没有其它记录引用同一份文件时才删，避免删掉别的模型记录还在用的文件
+  if (row.artifact_path) {
+    const refs = db.prepare('SELECT COUNT(*) c FROM model_files WHERE artifact_path=?').get(row.artifact_path).c;
+    if (!refs) {
+      try { fs.unlinkSync(path.join(MODELS_DIR, row.artifact_path)); } catch (e) { if (e.code !== 'ENOENT') console.warn('[WPD] 删除模型文件失败：' + e.message); }
+    }
+  }
   res.json({ ok: true, deleted: id });
 });
 

@@ -1,0 +1,54 @@
+{
+  "rnn": {
+    "format": "wpd-onnx-v1",
+    "architecture": "RNN",
+    "rows": 31,
+    "tableMaxAbsDiff": 0,
+    "metrics": {
+      "mae": 3.9732,
+      "rmse": 4.7448,
+      "mape": 6.32,
+      "accuracy": 93.68,
+      "n": 31
+    }
+  },
+  "lstm": {
+    "format": "wpd-onnx-v1",
+    "architecture": "LSTM",
+    "rows": 31,
+    "tableMaxAbsDiff": 0,
+    "metrics": {
+      "mae": 4.1804,
+      "rmse": 4.9973,
+      "mape": 6.66,
+      "accuracy": 93.34,
+      "n": 31
+    }
+  },
+  "gru": {
+    "format": "wpd-onnx-v1",
+    "architecture": "GRU",
+    "rows": 31,
+    "tableMaxAbsDiff": 0,
+    "metrics": {
+      "mae": 3.8016,
+      "rmse": 4.7763,
+      "mape": 6.31,
+      "accuracy": 93.69,
+      "n": 31
+    }
+  },
+  "transformer": {
+    "format": "wpd-onnx-v1",
+    "architecture": "Transformer",
+    "rows": 31,
+    "tableMaxAbsDiff": 0,
+    "metrics": {
+      "mae": 4.7464,
+      "rmse": 5.7266,
+      "mape": 7.77,
+      "accuracy": 92.23,
+      "n": 31
+    }
+  }
+}

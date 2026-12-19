@@ -1,0 +1,39 @@
+{
+  "executable": "D:\\test\\wpd-onnx-model\\release\\win-unpacked\\区域小水电发电量预测与优化调度系统.exe",
+  "before": {
+    "exe": {
+      "sha256": "ecb254cb2fd60755ac83354758924fb3c7df5380ae9a0454516460aac23e1ded",
+      "size": 250807296,
+      "mtimeMs": 1797659857604.011
+    },
+    "asar": {
+      "sha256": "c51e9a2a84c08306820af23c8f513f3fceda5fac8bf9092997fe2922f9883864",
+      "size": 4098628,
+      "mtimeMs": 1797659856650.966
+    }
+  },
+  "after": {
+    "exe": {
+      "sha256": "ecb254cb2fd60755ac83354758924fb3c7df5380ae9a0454516460aac23e1ded",
+      "size": 250807296,
+      "mtimeMs": 1797659857604.011
+    },
+    "asar": {
+      "sha256": "c51e9a2a84c08306820af23c8f513f3fceda5fac8bf9092997fe2922f9883864",
+      "size": 4098628,
+      "mtimeMs": 1797659856650.966
+    }
+  },
+  "exeUnchanged": true,
+  "asarUnchanged": true,
+  "tableMaxAbsDiffVsB": 0,
+  "maxAltVsBase": 11.864003000000004,
+  "userModels": [
+    "337de14cfafbd5bc8322238170da8d8352966b068dab663eadcc43df35b4feb8.onnx",
+    "3850024cd3336ac4b36220ed2b6e89d0c7c1669d31fdbdf82c5129c3f944ce03.onnx",
+    "48f3532268c50a77258b2882ee52826f5d0659c1fee4c07bae89c735c400db24.onnx",
+    "966add76fc9710ce56849168f8f830c25b3a174eaa9f88a9c30f4d6a7f2b230d.onnx",
+    "a8cad445ea4935bbf3033bdb38ac38d2c42f17bb891aeee76f61c6408366a520.onnx",
+    "b14eb783fa7a3c8cea3224eecd3b0e38ca20a44da0e4bd825fc7e992b375c968.onnx"
+  ]
+}
