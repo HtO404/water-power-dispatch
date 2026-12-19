@@ -1,4 +1,4 @@
-# 区域小水电发电量预测与优化调度应用软件 1.0（调度侧）
+# 区域小水电发电量预测与优化调度应用软件 1.2（调度侧）
 
 [English](README.md) | **中文**
 
@@ -6,7 +6,7 @@
 
 - 前端：React 18 + Vite + ECharts 5（含 echarts-gl 三维曲面）
 - 后端：Node.js 24 + Express + 内置 `node:sqlite`（零编译依赖）
-- 算法：纯 JavaScript 实现（径流预测多模型 + 粒子群多目标优化调度）
+- 算法：纯 JavaScript 实现（径流预测多模型 + 粒子群多目标优化调度）；用户上传的 **ONNX 模型**由微软官方 onnxruntime-node 在本机 CPU 推理
 
 ![登录页](docs/01-使用手册/验收截图/01_login.png)
 ![智能调度](docs/01-使用手册/验收截图/07_dispatch.png)
@@ -15,20 +15,20 @@
 
 | 模块 | 能力 |
 | --- | --- |
-| 用户认证与模型管理 | 注册/登录、scrypt 口令散列、HMAC 令牌；**加载的模型文件真正参与计算**（XGBoost 官方 JSON 或自有 JSON 描述）|
+| 用户认证与模型管理 | 注册/登录、scrypt 口令散列、HMAC 令牌；**加载的模型文件真正参与计算**：XGBoost 官方 JSON、自有 JSON 描述，以及 **ONNX 模型（RNN / LSTM / GRU / Transformer 等）**——`.onnx` + 配套 `.onnx.json` 一次选中导入，按配置读取所选电站历史、时间窗口、变量顺序与归一化并还原 m³/s |
 | 电站管理 | **新增 / 修改 / 删除电站**，可配上下游与流量传播时间；保存时自动生成三类参数曲线 |
 | 水文数据采集与存储 | 手工录入与 Excel/CSV 批量导入、重复与非法数据校验、SQLite 入库 |
-| 径流预报 | 四类内置模型（XGBoost / LSTM / ARIMA / Holt-Winters）+ 用户加载的模型文件、31 天对比曲线、MAE/RMSE/MAPE |
+| 径流预报 | 四类内置模型（XGBoost / LSTM / ARIMA / Holt-Winters）+ 用户加载的模型文件（含真实 ONNX 网络）、31 天对比曲线、MAE/RMSE/MAPE |
 | 智能联合调度 | 粒子群求 96 点出力方案，目标发电量最大化 + 水量平衡，约束死水位/正常蓄水位/生态流量；**按上下游关系与传播时间做梯级传导** |
 | 多维可视化 | 水位库容（Z-V）、机组流量特性（N-H-Q 三维曲面）、下游水位流量（Z-Q） |
 | 历史数据管理 | 近 7 天 96 点出力、日发电量与机组电量、日统计柱状图 |
-| 数据上传 | 文件解析、上传前去重、模型文件加载（解析失败给出具体原因）|
+| 数据上传 | 文件解析、上传前去重、模型文件加载（支持 XGBoost/自有 JSON 与 **ONNX + 配套配置**；不兼容、缺变量、数据不足等给出具体原因）|
 
 ### 环境要求
 
 - Node.js **22 及以上**（推荐 24.x；后端用到内置的 `node:sqlite`）
 - 要打 .exe 需要 Windows 10 / 11；纯网页运行任何系统都行
-- 不需要数据库服务、不需要 Python、不需要原生编译工具链
+- 不需要数据库服务、不需要 Python、不需要原生编译工具链（ONNX Runtime 原生库已随包发布，用户不用装 Python）
 
 ## 快速开始
 
@@ -56,9 +56,9 @@ npm run dev          # 前端 5173 + 后端 3001 同时启动
 
 | 产物 | 位置 | 说明 |
 | --- | --- | --- |
-| 安装包 | release/交付包-V1.0/…-安装包.exe | NSIS 安装向导，可选目录，建桌面与开始菜单快捷方式 |
-| 绿色版 | release/交付包-V1.0/…-绿色版.exe | 双击即用，不写注册表 |
-| 使用说明 | release/交付包-V1.0/安装与使用说明.txt | 版本差异、数据位置、卸载、常见问题 |
+| 安装包 | release/交付包-V1.2/…-安装包.exe | NSIS 安装向导，可选目录，建桌面与开始菜单快捷方式 |
+| 绿色版 | release/交付包-V1.2/…-绿色版.exe | 双击即用，不写注册表 |
+| 使用说明 | release/交付包-V1.2/安装与使用说明.txt | 版本差异、数据位置、卸载、常见问题 |
 
 重新打包：
 
@@ -71,22 +71,26 @@ npm run pack:win       # 打后端 bundle + 生成安装包与绿色版
 
 - Electron 45 外壳（内置 Node 24，node:sqlite 可用，后端无需改数据库实现）
 - server 代码用 esbuild 打成单个 build/server.bundle.cjs，安装包里不再需要 node_modules
+- ONNX Runtime（onnxruntime-node 1.31.1）带原生 .dll/.node，经 electron-builder 的 extraResources 放到 resources/onnxruntime-node，只带 win32-x64 的 CPU 运行库（约 31 MB，不进 asar）；后端以 WPD_ORT_DIR 指向它
 - 前端产物 web/dist 打进 asar，后端通过环境变量 WPD_WEB_DIST 指过去
-- 数据库落在用户目录 AppData/Roaming/WPD/data/app.db，避免装到 Program Files 后无写权限
+- 数据库落在用户目录 AppData/Roaming/WPD/data/app.db，上传的 ONNX 二进制在 data/models/<sha256>.onnx，避免装到 Program Files 后无写权限
 
 ## 自动化测试
 
-三层结构，全部零外部服务依赖（后端用 Node 自带 node:test，前端用 vitest + jsdom）：
+后端/前端/页面四层，全部本机运行、不依赖外部服务：
 
 | 层 | 命令 | 覆盖 |
 | --- | --- | --- |
-| 单元测试 | npm run test:unit | auth 散列/令牌、db 曲线与日期、forecast 四模型、optimizer 查表与调度 |
-| 集成测试 | npm run test:integration | 随机端口拉起整个 Express，真实 HTTP 走完 11 组接口 |
-| 前端测试 | npm run test:web | api 封装、4 个通用组件、7 个页面 |
+| 单元测试 | npm run test:unit | auth 散列/令牌、db 曲线与日期、forecast 四模型、optimizer 查表与调度；**ONNX 契约校验、预检、三个归一化方式、与 Python 参考逐点对照、取数类错误提示** |
+| 集成测试 | npm run test:integration | 随机端口拉起整个 Express，真实 HTTP 走完全部接口；**ONNX 导入/模型下拉/预报/写库/错误/删除** |
+| 前端测试 | npm run test:web | api 封装、4 个通用组件、7 个页面；**ONNX 多选导入、缺配置提示** |
+| 页面验收（开发） | npm run test:e2e | Playwright 驱动真实 Electron 窗口：在页面导入 **RNN/LSTM/GRU/Transformer** + 双变量窗口 8 + 替换模型 → 下拉选中 → 点重新预测 → 断言图表/表格/指标与 Python 逐点一致、换电站、3 类运行时错误 + 4 类导入错误 |
+| 页面验收（打包） | npm run test:e2e:packaged | 先 npm run pack:dir；驱动打包后的 win-unpacked exe 重跑四架构与双变量，并在页面导入 LSTM B 热替换，断言 exe/asar 哈希与修改时间不变 |
 | 全量 + 报告 | npm run test:all | 单元 → 集成 → 前端 → 生成报告 |
 
-- 共 **203** 个用例，测试临时数据写在 tests/tmp/，每次执行前清空、执行完删除，仓库只保留报告。
-- 报告：[docs/05-测试报告/测试报告.md](docs/05-测试报告/测试报告.md)（含明细、覆盖率、复跑方式）。
+- 全量 **242** 个用例（单元 94 / 集成 58 / 前端 90）+ 页面验收 **9** 个（开发 5 + 打包成品 4），全部通过。测试临时数据写在 tests/tmp/，每次执行前清空、执行完删除。
+- 报告：[docs/05-测试报告/测试报告.md](docs/05-测试报告/测试报告.md)、[ONNX 页面验收报告](docs/05-测试报告/ONNX页面验收报告.md)。
+- ONNX 样例（4 架构、替换模型、双变量 8 天窗口、不兼容样例、原始 CSV、Python 期望值）在 [samples/onnx/](samples/onnx/)；生成脚本 scripts/onnx-train-fixtures.py、参考推理 scripts/onnx-reference.py（仅开发验收需要 Python + torch/onnxruntime，软件运行不需要）。
 
 ## 项目结构
 
@@ -97,12 +101,12 @@ water-power-dispatch/
 ├─ server/src/        后端：入口、数据层、认证、接口、算法
 ├─ web/src/           前端：八个页面 + 通用组件
 ├─ electron/          桌面外壳（Electron 主进程）
-├─ tests/             单元 / 集成 / 前端测试
+├─ tests/             单元 / 集成 / 前端测试 + e2e/（Playwright 页面验收）
 ├─ scripts/           dev、test-all、mktoken、model-runner（独立跑模型核对结果）
 ├─ config/            打包与测试配置
 ├─ assets/            图标与校标
 ├─ docs/              使用手册、开发文档、学生必读、软著、测试报告
-├─ samples/           示例 Excel + models/ 示例模型文件
+├─ samples/           示例 Excel + models/ 示例模型文件 + onnx/ 四架构 ONNX 样例与参考值
 ├─ data/              运行期数据库（首次启动自动生成）
 └─ release/           交付包（安装包、绿色版、源码包）
 ```

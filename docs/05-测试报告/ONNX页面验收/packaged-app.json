@@ -1,0 +1,16 @@
+{
+  "executable": "D:\\test\\wpd-onnx-model\\release\\win-unpacked\\区域小水电发电量预测与优化调度系统.exe",
+  "version": "1.2.0",
+  "before": {
+    "exe": {
+      "sha256": "ecb254cb2fd60755ac83354758924fb3c7df5380ae9a0454516460aac23e1ded",
+      "size": 250807296,
+      "mtimeMs": 1797659857604.011
+    },
+    "asar": {
+      "sha256": "c51e9a2a84c08306820af23c8f513f3fceda5fac8bf9092997fe2922f9883864",
+      "size": 4098628,
+      "mtimeMs": 1797659856650.966
+    }
+  }
+}

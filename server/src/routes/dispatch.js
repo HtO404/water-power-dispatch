@@ -14,9 +14,12 @@
  * ============================================================================
  */
 import { Router } from 'express';
-import { db, curvePoints } from '../db.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { db, curvePoints, MODELS_DIR } from '../db.js';
 import { predictSeries, MODEL_PRESETS } from '../services/forecast.js';
 import { listAvailableModels, predictWithLoadedModel } from '../services/modeling.js';
+import { forecastWithOnnx, isOnnxUserError, OnnxUserError, ONNX_FORMAT, describeOnnxModel } from '../services/onnx-model.js';
 import { optimizeDispatch, SLOTS } from '../services/optimizer.js';
 
 const router = Router();
@@ -67,13 +70,77 @@ router.get('/forecast', (req, res) => {
  * 不传 actual 就用库里的径流序列
  * ��果同时写库（同一模型同一天覆盖更新）
  */
-router.post('/forecast/run', (req, res) => {
+router.post('/forecast/run', async (req, res) => {
   const stationId = Number(req.body?.stationId || 1);
   const model = String(req.body?.model || 'xgboost_model');
   const horizon = Number(req.body?.horizon || 0);
   const input = Array.isArray(req.body?.actual) ? req.body.actual.map(Number) : null;
   const dates = Array.isArray(req.body?.dates) ? req.body.dates : null;
+  const now = new Date().toISOString();
+  const insert = db.prepare('INSERT INTO forecasts (station_id,date,actual,predicted,model,created_at) VALUES (?,?,?,?,?,?) ON CONFLICT(station_id,date,model) DO UPDATE SET actual=excluded.actual, predicted=excluded.predicted, created_at=excluded.created_at');
+  const persist = (series) => { for (const s of series) insert.run(stationId, s.date, s.actual, s.predicted, model, now); };
 
+  // 模型分三类：内置（xgboost_model 等）、JSON 文件模型、ONNX 文件模型（file:<id>）
+  if (model.startsWith('file:')) {
+    const modelId = Number(model.slice(5));
+    const row = db.prepare('SELECT id,name,filename,format,spec,artifact_path FROM model_files WHERE id=?').get(modelId);
+    if (!row || !row.spec) {
+      return res.status(400).json({ ok: false, error: '所选模型文件不存在或内容不完整，请回到「数据上传」页重新加载' });
+    }
+
+    /* ---------- ONNX：必须按配置读所选电站的历史数据 ---------- */
+    if (row.format === ONNX_FORMAT) {
+      if (input) {
+        return res.status(400).json({ ok: false, error: 'ONNX 模型不支持用 actual 手工传序列：它必须按配套配置读取所选电站的历史数据。', code: 'ONNX_INPUT_UNSUPPORTED' });
+      }
+      try {
+        const spec = JSON.parse(row.spec);
+        if (!row.artifact_path) throw new OnnxUserError('该模型记录没有对应的 ONNX 文件，请回到「数据上传」重新加载该模型。', 'ONNX_INCOMPATIBLE');
+        const artifactPath = path.join(MODELS_DIR, row.artifact_path);
+        if (!fs.existsSync(artifactPath)) throw new OnnxUserError('ONNX 模型文件丢失（' + row.artifact_path + '），请回到「数据上传」重新加载该模型。', 'ONNX_INCOMPATIBLE');
+        if (!spec || !Number.isInteger(spec.window) || spec.window < 1) throw new OnnxUserError('该 ONNX 模型记录里的配置已损坏，请回到「数据上传」重新加载模型和配置。', 'ONNX_INCOMPATIBLE');
+        // 取最近 window+31 行：最近 31 天每一个预测点都需要它前面 window 天做输入
+        const rows = db.prepare('SELECT date,inflow,level,output_mw,flow FROM inflow_daily WHERE station_id=? ORDER BY date DESC LIMIT ?').all(stationId, spec.window + 31).reverse();
+        if (!rows.length) throw new OnnxUserError('暂无可用数据：所选电站还没有上传过日数据，请先在「数据上传」上传至少 ' + (spec.window + 1) + ' 天连续数据。', 'ONNX_INSUFFICIENT_DATA');
+        const station = db.prepare('SELECT name FROM stations WHERE id=?').get(stationId);
+        const result = await forecastWithOnnx({
+          spec, model: artifactPath, rows, horizon,
+          modelLabel: describeOnnxModel(spec, row.filename).label,
+          stationName: station && station.name
+        });
+        persist(result.series);
+        const payload = {
+          ok: true, model, modelLabel: result.modelLabel, format: ONNX_FORMAT,
+          series: result.series, future: result.future, metrics: result.metrics, computed: true,
+          architecture: result.architecture, window: result.window, variables: result.variables
+        };
+        if (result.note) payload.note = result.note;
+        return res.json(payload);
+      } catch (e) {
+        if (isOnnxUserError(e)) return res.status(400).json({ ok: false, error: e.message, code: e.code });
+        return res.status(400).json({ ok: false, error: '模型推理失败：' + (e && e.message ? e.message : String(e)) });
+      }
+    }
+
+    /* ---------- 原有 JSON 文件模型 ---------- */
+    let actualSeq = input;
+    if (!actualSeq) {
+      const rows = db.prepare('SELECT date,inflow FROM inflow_daily WHERE station_id=? ORDER BY date DESC LIMIT 31').all(stationId).reverse();
+      if (!rows.length) return res.status(400).json({ ok: false, error: '暂无可用于预测的径流数据，请先上传' });
+      actualSeq = rows.map((r) => r.inflow);
+    }
+    let result;
+    try {
+      result = predictWithLoadedModel(row, actualSeq, { horizon });
+    } catch (e) {
+      return res.status(400).json({ ok: false, error: '模型推理失败：' + e.message });
+    }
+    const series = result.points.map((v, i) => ({ date: dates?.[i] || String(i + 1), actual: actualSeq[i], predicted: v }));
+    persist(series);
+    return res.json({ ok: true, model, modelLabel: result.modelLabel, format: result.format || 'builtin', series, future: result.future, metrics: result.metrics, computed: true });
+  }
+
+  /* ---------- 内置模型 ---------- */
   let actualSeq = input;
   let dateSeq = dates;
   if (!actualSeq) {
@@ -82,42 +149,13 @@ router.post('/forecast/run', (req, res) => {
     actualSeq = rows.map((r) => r.inflow);
     dateSeq = rows.map((r) => r.date);
   }
-
-  // 模型分两类：内置（xgboost_model 等）与用户加载的文件（file:<id>）
-  let result;
-  if (model.startsWith('file:')) {
-    const modelId = Number(model.slice(5));
-    const row = db.prepare('SELECT id,name,filename,format,spec FROM model_files WHERE id=?').get(modelId);
-    if (!row || !row.spec) {
-      return res.status(400).json({ ok: false, error: '所选模型文件不存在或内容不完整，请回到「数据上传」页重新加载' });
-    }
-    try {
-      result = predictWithLoadedModel(row, actualSeq, { horizon });
-    } catch (e) {
-      return res.status(400).json({ ok: false, error: '模型推理失败：' + e.message });
-    }
-  } else {
-    if (!MODEL_PRESETS[model]) {
-      return res.status(400).json({ ok: false, error: '未知模型「' + model + '」，可选：' + Object.keys(MODEL_PRESETS).join(' / ') });
-    }
-    result = predictSeries(actualSeq, model, { horizon, seed: 7 });
+  if (!MODEL_PRESETS[model]) {
+    return res.status(400).json({ ok: false, error: '未知模型「' + model + '」，可选：' + Object.keys(MODEL_PRESETS).join(' / ') });
   }
+  const result = predictSeries(actualSeq, model, { horizon, seed: 7 });
   const series = result.points.map((v, i) => ({ date: dateSeq?.[i] || String(i + 1), actual: actualSeq[i], predicted: v }));
-
-  const now = new Date().toISOString();
-  const insert = db.prepare('INSERT INTO forecasts (station_id,date,actual,predicted,model,created_at) VALUES (?,?,?,?,?,?) ON CONFLICT(station_id,date,model) DO UPDATE SET actual=excluded.actual, predicted=excluded.predicted, created_at=excluded.created_at');
-  for (const s of series) insert.run(stationId, s.date, s.actual, s.predicted, model, now);
-
-  res.json({
-    ok: true,
-    model,
-    modelLabel: result.modelLabel,
-    format: result.format || 'builtin',
-    series,
-    future: result.future,
-    metrics: result.metrics,
-    computed: true
-  });
+  persist(series);
+  res.json({ ok: true, model, modelLabel: result.modelLabel, format: result.format || 'builtin', series, future: result.future, metrics: result.metrics, computed: true });
 });
 
 /* ======================= 智能联合调度 ======================= */

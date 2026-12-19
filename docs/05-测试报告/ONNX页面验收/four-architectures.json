@@ -1,0 +1,62 @@
+{
+  "rnn": {
+    "architecture": "RNN",
+    "format": "wpd-onnx-v1",
+    "modelLabel": "RNN 日径流预报（ONNX · RNN · 窗口 7 天 · 1 个变量）",
+    "rows": 31,
+    "apiMaxAbsDiff": 0,
+    "tableMaxAbsDiff": 0,
+    "metrics": {
+      "mae": 3.9732,
+      "rmse": 4.7448,
+      "mape": 6.32,
+      "accuracy": 93.68,
+      "n": 31
+    }
+  },
+  "lstm": {
+    "architecture": "LSTM",
+    "format": "wpd-onnx-v1",
+    "modelLabel": "LSTM 日径流预报（ONNX · LSTM · 窗口 7 天 · 1 个变量）",
+    "rows": 31,
+    "apiMaxAbsDiff": 0,
+    "tableMaxAbsDiff": 0,
+    "metrics": {
+      "mae": 4.1804,
+      "rmse": 4.9973,
+      "mape": 6.66,
+      "accuracy": 93.34,
+      "n": 31
+    }
+  },
+  "gru": {
+    "architecture": "GRU",
+    "format": "wpd-onnx-v1",
+    "modelLabel": "GRU 日径流预报（ONNX · GRU · 窗口 7 天 · 1 个变量）",
+    "rows": 31,
+    "apiMaxAbsDiff": 0,
+    "tableMaxAbsDiff": 0,
+    "metrics": {
+      "mae": 3.8016,
+      "rmse": 4.7763,
+      "mape": 6.31,
+      "accuracy": 93.69,
+      "n": 31
+    }
+  },
+  "transformer": {
+    "architecture": "Transformer",
+    "format": "wpd-onnx-v1",
+    "modelLabel": "Transformer 日径流预报（ONNX · Transformer · 窗口 7 天 · 1 个变量）",
+    "rows": 31,
+    "apiMaxAbsDiff": 0,
+    "tableMaxAbsDiff": 0,
+    "metrics": {
+      "mae": 4.7464,
+      "rmse": 5.7266,
+      "mape": 7.77,
+      "accuracy": 92.23,
+      "n": 31
+    }
+  }
+}

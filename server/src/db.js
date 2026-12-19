@@ -30,6 +30,9 @@ const here = (() => {
 // 默认运行库放在项目根的 data/ 下（与源码目录分开），可用 WPD_DATA_DIR 覆盖
 const dataDir = process.env.WPD_DATA_DIR || path.resolve(here, '..', '..', 'data');
 fs.mkdirSync(dataDir, { recursive: true });
+// ONNX 等二进制模型文件放在数据目录的 models/ 下；数据库 model_files.artifact_path 只存文件名。
+// 这样安装目录（Program Files / asar）只读也没关系，用户数据跟着 WPD_DATA_DIR 走。
+export const MODELS_DIR = path.join(dataDir, 'models');
 const dbFile = process.env.WPD_DB_FILE || 'app.db';
 const dbPath = path.join(dataDir, dbFile);
 // 仓库里随带一份"干净的演示库"（只含 admin 与演示数据），
@@ -91,7 +94,9 @@ ensureColumns('model_files', {
   sha256: 'TEXT',
   size_bytes: 'INTEGER',
   model_meta: 'TEXT',
-  loaded_at: 'TEXT'
+  loaded_at: 'TEXT',
+  // v1.2：ONNX 二进制存到 MODELS_DIR/<sha256>.onnx，这里只记文件名（旧的 JSON 模型为空）
+  artifact_path: 'TEXT'
 });
 
 // ---------------------------------------------------------------------------

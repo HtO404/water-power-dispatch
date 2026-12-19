@@ -1,0 +1,30 @@
+{
+  "format": "wpd-onnx-v1",
+  "name": "GRU 日径流预报",
+  "architecture": "GRU",
+  "window": 7,
+  "variables": [
+    {
+      "name": "inflow",
+      "source": "inflow",
+      "normalize": {
+        "method": "zscore",
+        "mean": 69.93353073330707,
+        "std": 18.728162884161428
+      }
+    }
+  ],
+  "input": {
+    "name": "input",
+    "dtype": "float32"
+  },
+  "output": {
+    "name": "output",
+    "normalize": {
+      "method": "zscore",
+      "mean": 69.93353073330707,
+      "std": 18.728162884161428
+    },
+    "unit": "m3/s"
+  }
+}

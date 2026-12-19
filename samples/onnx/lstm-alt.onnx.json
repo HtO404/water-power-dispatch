@@ -1,0 +1,30 @@
+{
+  "format": "wpd-onnx-v1",
+  "name": "LSTM 日径流预报 B",
+  "architecture": "LSTM",
+  "window": 7,
+  "variables": [
+    {
+      "name": "inflow",
+      "source": "inflow",
+      "normalize": {
+        "method": "zscore",
+        "mean": 69.93353073330707,
+        "std": 18.728162884161428
+      }
+    }
+  ],
+  "input": {
+    "name": "input",
+    "dtype": "float32"
+  },
+  "output": {
+    "name": "output",
+    "normalize": {
+      "method": "minmax",
+      "min": 24.601257536552843,
+      "max": 109.37225053969222
+    },
+    "unit": "m3/s"
+  }
+}

@@ -61,12 +61,18 @@ export default function ForecastPage() {
   async function runForecast() {
     setBusy(true);
     setMsg('');
+    setMetrics(null);
     try {
       const r = await api.forecastRun({ stationId, model, horizon: 3 });
       setSeries(r.series || []);
       setMetrics(r.metrics);
-      setMsg('预测完成：' + r.modelLabel + (r.format && r.format !== 'builtin' ? '（来自模型文件）' : '') + '，平均绝对百分比误差 ' + r.metrics.mape + '%');
+      // ONNX 模型的 modelLabel 自带「（ONNX · 架构 · …）」，不再重复追加来源说明
+      const source = r.format === 'wpd-onnx-v1' ? '' : (r.format && r.format !== 'builtin' ? '（来自模型文件）' : '');
+      setMsg('预测完成：' + r.modelLabel + source + '，平均绝对百分比误差 ' + r.metrics.mape + '%' + (r.note ? '。' + r.note : ''));
     } catch (e) {
+      // 失败时清掉上一次的结果，避免误把旧模型的曲线/指标当成这次的结果
+      setSeries([]);
+      setMetrics(null);
       setMsg(e.message);
     } finally {
       setBusy(false);

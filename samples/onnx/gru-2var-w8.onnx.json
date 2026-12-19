@@ -1,0 +1,37 @@
+{
+  "format": "wpd-onnx-v1",
+  "name": "GRU 双变量（水位+径流，8 天窗口）",
+  "architecture": "GRU",
+  "window": 8,
+  "variables": [
+    {
+      "name": "level",
+      "source": "level",
+      "normalize": {
+        "method": "zscore",
+        "mean": 102.49604222826191,
+        "std": 0.4207060079600234
+      }
+    },
+    {
+      "name": "inflow",
+      "source": "inflow",
+      "normalize": {
+        "method": "minmax",
+        "min": 24.601257536552843,
+        "max": 109.37225053969222
+      }
+    }
+  ],
+  "input": {
+    "name": "input",
+    "dtype": "float32"
+  },
+  "output": {
+    "name": "output",
+    "normalize": {
+      "method": "none"
+    },
+    "unit": "m3/s"
+  }
+}

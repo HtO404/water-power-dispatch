@@ -24,6 +24,7 @@
  */
 import { createHash } from 'node:crypto';
 import { predictSeries, MODEL_PRESETS } from './forecast.js';
+import { describeOnnxModel, ONNX_FORMAT } from './onnx-model.js';
 
 /** 文件大小上限：模型描述一般几十 KB，超过 32 MB 说明选错文件了 */
 export const MAX_MODEL_BYTES = 32 * 1024 * 1024;
@@ -36,6 +37,8 @@ export function detectFormat(obj) {
   if (!obj || typeof obj !== 'object') return null;
   // 本软件自有格式：顶层有 format: 'wpd-model'
   if (obj.format === 'wpd-model') return 'wpd-model';
+  // ONNX 的配套配置：顶层 format: 'wpd-onnx-v1'（真正的模型在 .onnx 二进制里）
+  if (obj.format === ONNX_FORMAT) return ONNX_FORMAT;
   // XGBoost 官方导出：顶层 version 数组 + learner 对象
   if (Array.isArray(obj.version) && obj.learner && typeof obj.learner === 'object') return 'xgboost-json';
   return null;
@@ -155,6 +158,9 @@ export function parseModelFile(raw, filename) {
       error: '无法识别的模型格式。期望顶层含 "format":"wpd-model"，或含 "version" + "learner"（XGBoost 官方导出）。实际内容开头：' + preview(obj)
     };
   }
+  if (format === ONNX_FORMAT) {
+    return { ok: false, error: '这是 ONNX 模型的配套配置文件，不能单独加载：请回到「数据上传」，在「选择模型文件」时把 ' + filename + ' 和对应的 .onnx 模型文件一起选中，再点「加载模型」。' };
+  }
 
   const problem = format === 'xgboost-json' ? validateXgbJson(obj.learner) : validateWpdModel(obj);
   if (problem) return { ok: false, error: problem };
@@ -172,6 +178,7 @@ export function parseModelFile(raw, filename) {
  * 从模型描述里抽出给人看的元信息（预报页下拉、日志、列表都用它）。
  */
 export function describeModel(format, spec, filename) {
+  if (format === ONNX_FORMAT) return describeOnnxModel(spec, filename);
   if (format === 'xgboost-json') {
     const learner = spec.learner;
     const trees = learner.gradient_booster.model.trees;
@@ -383,7 +390,7 @@ export function listAvailableModels(loadedRows) {
     return {
       key: 'file:' + r.id,
       label: meta.label,
-      shortLabel: r.filename || r.name,
+      shortLabel: meta.shortLabel || r.filename || r.name,
       source: 'file',
       format: r.format,
       modelFileId: r.id,

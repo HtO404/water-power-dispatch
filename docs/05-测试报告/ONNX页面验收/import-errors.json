@@ -1,0 +1,22 @@
+[
+  {
+    "key": "bad-rank2",
+    "status": 400,
+    "error": "模型不兼容：输入张量必须是三维 [batch, window, 变量数]，模型实际 shape 为 [batch, 7]。请把模型导成 [batch, 回看天数, 变量数] 的输入。"
+  },
+  {
+    "key": "bad-two-inputs",
+    "status": 400,
+    "error": "模型不兼容：v1 只支持 1 个输入张量的模型，该模型有 2 个输入：input、extra。常见原因：把 LSTM 的 h0/c0 或 Transformer 的 attention_mask 当成额外输入导出了；请只保留一个输入张量重新导出。"
+  },
+  {
+    "key": "bad-multi-output",
+    "status": 400,
+    "error": "模型输出不兼容：模型对 1 个样本输出 3 个值（输出 \"output\"）。v1 只支持每个样本输出 1 个预测值；直接输出多天结果的 seq2seq 模型暂不支持，请改成只输出下一天的一个值。"
+  },
+  {
+    "key": "bad-unsupported-op",
+    "status": 400,
+    "error": "模型不兼容，ONNX Runtime 无法加载该文件。ONNX Runtime 原文：Fatal error: com.wpd.bad:NoSuchOp(-1) is not a registered function/op"
+  }
+]
